@@ -15,6 +15,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import accounts
 import autocert as a
 
 CERT_CM = {3: 2104, 4: 2080}  # course id -> customcert coursemodule id
@@ -50,9 +51,12 @@ def harvest(moodle, courseid, bank_path):
     return bank
 
 def account_for(number):
-    if isinstance(number, str) and "@" in number:
-        return number
-    return f"nigus_micheal{number}_@gmail.com"
+    """Same resolver as the course-1 runner: 827, pool:827, or full email."""
+    return accounts.expand(number, cfg=a.CFG)["email"]
+
+
+def label_for(number):
+    return accounts.expand(number, cfg=a.CFG)["label"]
 
 
 def run_account(number, quizzes_list, bank, courseid, label, outname):
@@ -95,7 +99,8 @@ def main():
         harvest(source, 3, os.path.join(a.HERE, "bank_course3.json"))
         harvest(source, 4, os.path.join(a.HERE, "bank_course4.json"))
         return
-    nums = [x for x in args if x.isdigit() or '@' in x] or [241, 237, 230, 204, 199, 191]
+    nums = [x for x in args if x.isdigit() or '@' in x
+            or accounts.POOL_REF.match(x)] or [241, 237, 230, 204, 199, 191]
     # Build every (course, account) task up front so courses run side by side
     # instead of one course's whole account list blocking the next course.
     tasks = []
@@ -104,7 +109,7 @@ def main():
         qs = quizzes(source, courseid)
         print(f"[multicourse] course {courseid}: {len(qs)} quizzes, {len(nums)} accounts, {len(bank['by_text'])} banked", flush=True)
         for n in nums:
-            label = str(n).split("@")[0].rstrip("_")
+            label = label_for(n)
             tasks.append((n, qs, bank, courseid, f"{label}-{tag}",
                           f"course{tag[-1]}_certificate_{label}.pdf"))
     results = []

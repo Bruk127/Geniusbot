@@ -154,8 +154,17 @@ def load_ledger() -> dict:
 
 
 def save_ledger(led: dict) -> None:
-    with open(LEDGER, "w", encoding="utf-8") as f:
-        json.dump(led, f, indent=1, ensure_ascii=False, sort_keys=True)
+    """Merge under a lock: two batches can finish at the same moment."""
+    import fcntl
+    with open(LEDGER + ".lock", "a+") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            cur = load_ledger()
+            cur.update(led)
+            with open(LEDGER, "w", encoding="utf-8") as f:
+                json.dump(cur, f, indent=1, ensure_ascii=False, sort_keys=True)
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
 
 
 def call(tok: str, method: str, data: dict, files: dict | None = None) -> dict:
