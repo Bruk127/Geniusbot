@@ -4,6 +4,21 @@
 get the certificate image and PDF back. Numbers that aren't on file come back
 as an explicit miss list.
 
+## Use it
+
+Tap, don't type.
+
+```
+/start  ->  🟢 Nigus (12)   🔵 Hotie (0)
+            🟣 Makal (11)   🟠 Catholik (13)
+            📊 Stats        ⌨️ Type numbers instead
+```
+
+Batch -> grid of numbers -> tap one -> certificate arrives.
+`C2` / `C3` in a button means that course only. Paging kicks in past 9 numbers.
+
+Typing still works for anyone who wants it:
+
 ```
 574
 574, 651, catholik:1243
@@ -74,6 +89,17 @@ consumer per bot. `server.js` calls `deleteWebhook` on start for that reason.
 
 Separators: commas, spaces, semicolons, newlines. Duplicates are dropped.
 Cap is 60 tokens per message; anything longer gets parsed up to the cap.
+
+## Callback data
+
+| Data | Action |
+|---|---|
+| `p|<pool>|<page>` | pool grid, paged 9 at a time |
+| `n|<pool>|<number>|<page>` | send that certificate |
+| `menu` / `stats` / `type` / `noop` | menu, library stats, typing hint, inert |
+
+Ack (`answerCallbackQuery`) is best-effort: an expired callback id is swallowed
+rather than aborting the tap, because a dead ack must never swallow a delivery.
 
 ## Files
 

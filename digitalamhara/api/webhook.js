@@ -1,8 +1,8 @@
 // digitalamhara/api/webhook.js — Vercel serverless entry.
-// Set TELEGRAM_BOT_TOKEN in the Vercel project env, then:
-//   curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<deploy>/api/webhook"
+// Env: TELEGRAM_BOT_TOKEN
+//   curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<deploy>/api/webhook&allowed_updates=%5B%22message%22,%22callback_query%22%5D"
 
-const { handleMessage, normalise, call } = require('../bot/core');
+const { handleMessage, handleCallback, normalise, call } = require('../bot/core');
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
@@ -16,36 +16,35 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // Vercel parses JSON bodies automatically; guard for the raw case anyway.
   const update = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
 
-  const msg = update.message;
-  if (!msg || msg.from?.is_bot) {
-    res.status(200).json({ ok: true, skipped: 'no message' });
-    return;
-  }
-
-  // Work finishes BEFORE the response. A Vercel function is frozen as soon as
-  // it responds, so acknowledging first would silently drop the delivery.
-  const text = (msg.text || '').trim();
+  // Work finishes BEFORE the response: a Vercel function freezes on respond,
+  // so acking first would silently drop the delivery.
   try {
-    if (/^\/start(?:@\w+)?$/.test(text) || /^\/help(?:@\w+)?$/.test(text)) {
-      await call(TOKEN, 'sendMessage', {
-        chat_id: msg.chat.id,
-        text: 'Certificate search.\n\nSend account numbers separated by commas:\n574, 651, catholik:1243',
-      });
-      res.status(200).json({ ok: true, help: true });
+    if (update.callback_query) {
+      const r = await handleCallback(TOKEN, update.callback_query);
+      res.status(200).json({ ok: true, ...r });
       return;
     }
-    const result = await handleMessage(TOKEN, normalise(msg));
-    res.status(200).json({ ok: true, ...result });
+
+    const msg = update.message;
+    if (!msg || msg.from?.is_bot) {
+      res.status(200).json({ ok: true, skipped: 'nothing to do' });
+      return;
+    }
+
+    const r = await handleMessage(TOKEN, normalise(msg));
+    res.status(200).json({ ok: true, ...r });
   } catch (e) {
-    try {
-      await call(TOKEN, 'sendMessage', {
-        chat_id: msg.chat.id,
-        text: `Something went wrong: ${String(e.message).slice(0, 150)}`,
-      });
-    } catch {}
+    const chatId = update.message?.chat?.id || update.callback_query?.message?.chat?.id;
+    if (chatId) {
+      try {
+        await call(TOKEN, 'sendMessage', {
+          chat_id: chatId,
+          text: `Something went wrong: ${String(e.message).slice(0, 150)}`,
+        });
+      } catch {}
+    }
     res.status(200).json({ ok: false, error: String(e.message).slice(0, 200) });
   }
 };
