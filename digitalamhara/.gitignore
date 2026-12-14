@@ -7,3 +7,7 @@ bg.png
 certs/*.pdf
 certs/tg_posted.json
 run-*.log
+bot/manifest.json
+queue.log
+run-tgpost-final.log
+bot.log

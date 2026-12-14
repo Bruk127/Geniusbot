@@ -20,6 +20,10 @@ import autocert as a
 
 CERT_CM = {3: 2104, 4: 2080}  # course id -> customcert coursemodule id
 
+# Display number the school uses -> site course id. Course 1 is autocert's job.
+DISPLAY_TO_ID = {2: 3, 3: 4}
+ID_TO_TAG = {3: "c2", 4: "c3"}
+
 def quizzes(moodle, courseid):
     out = []
     for sec in moodle.ws("core_course_get_contents", courseid=courseid):
@@ -90,6 +94,18 @@ def run_account(number, quizzes_list, bank, courseid, label, outname):
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "harvest"
     args = [x for x in sys.argv[2:]]
+    only = None
+    if "--courses" in args:
+        i = args.index("--courses")
+        only, j = [], i + 1
+        while j < len(args) and args[j].isdigit():
+            only.append(int(args[j])); j += 1
+        if not only:
+            raise SystemExit("--courses needs at least one of: 2 3")
+        bad = [c for c in only if c not in DISPLAY_TO_ID]
+        if bad:
+            raise SystemExit(f"course {bad[0]} not handled here (this runner does 2 and 3)")
+        args = args[:i] + args[j:]
     if "--direct" in args:
         # Direct origin: 1.6-2.7s/call vs 8-12s through the proxy pool.
         a.CFG["proxy"] = None
@@ -105,6 +121,8 @@ def main():
     # instead of one course's whole account list blocking the next course.
     tasks = []
     for courseid, bankfile, tag in [(3, "bank_course3.json", "c2"), (4, "bank_course4.json", "c3")]:
+        if only and courseid not in [DISPLAY_TO_ID[c] for c in only]:
+            continue
         bank = json.load(open(os.path.join(a.HERE, bankfile)))
         qs = quizzes(source, courseid)
         print(f"[multicourse] course {courseid}: {len(qs)} quizzes, {len(nums)} accounts, {len(bank['by_text'])} banked", flush=True)

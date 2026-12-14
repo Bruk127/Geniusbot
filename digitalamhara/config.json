@@ -21,7 +21,7 @@
   },
   "bank_file": "bank.json",
   "cert_dir": "certs",
-  "ai_command": "opencode run -m cent-ai/hy4-flash:free",
+  "ai_command": "opencode run -m opencode/deepseek-v4.1-flash-free",
   "http_timeout": 90,
   "max_retries": 4,
   "max_attempts_per_quiz": 4,
@@ -31,8 +31,9 @@
     606
   ],
   "ai_models": [
-    "tokenrouter/deepseek-v4.1-flash-1017-free",
-    "cent-ai/hy4-flash:free",
-    "cent-ai/deepseek-v4.1-flash"
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/hy4-flash-free",
+    "opencode/flint-v1.1-free",
+    "opencode/mimo-v2.6-flash-free"
   ]
 }
