@@ -451,9 +451,7 @@ async function setAuthed(chatId, on) {
 }
 
 const LOCKED_TEXT =
-  '🔒 Work is locked.\n\n' +
-  'Search is open to everyone — tap a pool, send a number or a name.\n' +
-  'To run batches, send: `/login <password>`';
+  '🔒 Locked.\nSearch is free — tap a pool or send a number/name.\nTo run batches: `/login <password>`';
 
 function expandCourseSpec(spec) {
   const out = new Set();
@@ -526,7 +524,7 @@ async function handleMessage(token, message) {
   if (/^\/login(@\w+)?\b/i.test(text)) {
     const pw = text.replace(/^\/login(@\w+)?\s*/i, '').trim();
     if (!WORK_PASSWORD) {
-      await call(token, 'sendMessage', { chat_id: chatId, text: 'WORK_PASSWORD is not configured on the bot.' });
+      await call(token, 'sendMessage', { chat_id: chatId, text: 'Login is not set up yet.' });
       return { ok: false, login: 'unconfigured' };
     }
     if (!pw) {
@@ -544,7 +542,7 @@ async function handleMessage(token, message) {
     await setAuthed(chatId, true);
     await call(token, 'sendMessage', {
       chat_id: chatId,
-      text: '🔓 Work unlocked for this chat.\n`/run` and `/pool` are active. Search stays open to everyone.\n\nLogout: `/logout`',
+      text: '🔓 Unlocked.\nSend `/run 1338 c=1-3` to start.\nLock again: `/logout`',
       parse_mode: 'Markdown',
       reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
     });
@@ -574,27 +572,27 @@ async function handleMessage(token, message) {
     if (!accounts) {
       await call(token, 'sendMessage', {
         chat_id: chatId,
-        text: 'Usage: `/run nigus:1338,488 c=1-3`\n`c=` takes 1, 2, 3, or ranges like 1-3 (includes 2). Bare numbers use `p=` pool (nigus).',
+        text: 'Example: `/run nigus:1338,488 c=1-3`\n`c=` takes 1, 2, 3 or a range like `1-3` (runs 1, 2 and 3).',
         parse_mode: 'Markdown',
       });
       return { ok: true, run: 'usage' };
     }
     try {
       await dispatchWalk({ accounts, courses, default_pool: pool });
+      const courseText = courses.split(',').map((c) => c.trim()).join(', ');
+      const shownAccounts = accounts.split(/[\s,]+/).filter(Boolean).join(', ');
       await call(token, 'sendMessage', {
         chat_id: chatId,
-        text: `🚀 Queued on GitHub Actions\n\n` +
-          `accounts: \`${accounts}\`\n` +
-          `courses: \`${courses}\`\n` +
-          `pool: \`${pool}\`\n\n` +
-          `Certificates appear in the channel and in search as they land.`,
+        text: `✅ Started\n\n` +
+          `*${shownAccounts}* · Course ${courseText}\n\n` +
+          `Certificates post to the channel as they finish.`,
         parse_mode: 'Markdown',
       });
       return { ok: true, run: 'dispatched', accounts, courses, pool };
     } catch (e) {
       await call(token, 'sendMessage', {
         chat_id: chatId,
-        text: `Dispatch failed: ${String(e.message).slice(0, 200)}`,
+        text: 'Could not start that batch. Try again in a minute.',
       });
       return { ok: false, error: String(e.message).slice(0, 200) };
     }
@@ -618,12 +616,12 @@ async function handleMessage(token, message) {
       await dispatchWalk({ pool_name: m[2], pool_template: m[3], accounts: '', courses: '1' });
       await call(token, 'sendMessage', {
         chat_id: chatId,
-        text: `🚀 Pool \`${m[2]}\` queued: \`${m[3]}\``,
+        text: `✅ Pool \`${m[2]}\` saved.\nNow send \`/run ${m[2]}:634 c=1\``,
         parse_mode: 'Markdown',
       });
       return { ok: true, pool: m[2] };
     } catch (e) {
-      await call(token, 'sendMessage', { chat_id: chatId, text: `Dispatch failed: ${String(e.message).slice(0, 200)}` });
+      await call(token, 'sendMessage', { chat_id: chatId, text: 'Could not save that pool. Try again in a minute.' });
       return { ok: false, error: String(e.message).slice(0, 200) };
     }
   }
@@ -710,10 +708,11 @@ async function handleCallback(token, cq) {
       parse_mode: 'Markdown',
       text:
         '*Run a batch*\n\n' +
-        '```\n/run nigus:1338,488 c=1-3\n/run catholik:742 p=catholik c=1\n/pool habib habib_sec{n}_@gmail.com\n```\n' +
-        '`c=` is the course: 1, 2, 3, or a range like `1-3` (includes 2). Bare numbers use `p=` pool, default nigus.\n' +
-        '`/login <password>` unlocks work for this chat; `/logout` locks it.\n' +
-        'The walk runs on GitHub Actions — nothing has to be awake on your side.',
+        '`/run nigus:175,1080 c=2`\n' +
+        '`/run nigus:1338,488 c=1-3`\n' +
+        '`/run catholik:742 c=1 p=catholik`\n\n' +
+        '`c=1-3` runs courses 1, 2 and 3.\n' +
+        '`/logout` locks work again.',
       reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
     });
     return { ok: true, run: 'help' };
