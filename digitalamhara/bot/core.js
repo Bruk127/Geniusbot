@@ -534,16 +534,28 @@ async function workerStatus() {
   };
   try {
     const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1&t=${Date.now()}`,
+      `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=5&t=${Date.now()}`,
       { headers },
     );
     if (!r.ok) return 'Worker status unavailable.';
     const j = await r.json();
-    const run = (j.workflow_runs || [])[0];
+    const runs = j.workflow_runs || [];
+    const run = runs[0];
     if (!run) return 'No batches yet.';
     const startMs = Date.parse(run.run_started_at || run.created_at || Date.now());
     const mins = Math.max(0, Math.round((Date.now() - startMs) / 60000));
     const title = String(run.display_title || 'batch').replace(/^walk:\s*/i, '');
+    const isQueued = ['queued', 'waiting', 'pending'].includes(run.status);
+    if (isQueued) {
+      let text = `🕒 Waiting in queue — ${mins}m\n${title}`;
+      const active = runs.find((x) => x.status === 'in_progress');
+      if (active) {
+        const ams = Math.max(0, Math.round((Date.now() - Date.parse(active.run_started_at || active.created_at)) / 60000));
+        const atitle = String(active.display_title || 'batch').replace(/^walk:\s*/i, '');
+        text += `\n\n▶️ Current: ${atitle} — ${ams}m\nStarts when the current batch finishes.`;
+      }
+      return text;
+    }
     if (run.status !== 'completed') {
       let step = '';
       try {
