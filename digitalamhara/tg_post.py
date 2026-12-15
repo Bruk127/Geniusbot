@@ -71,6 +71,23 @@ POOL_PREFIX = {
     "merkezel_sec": "merkez",
 }
 
+# Pools added later through /pool <name> <template> live in config.json; fold
+# their email prefix and label in so new batches post without a code change.
+def _load_config_pools():
+    try:
+        cfg = json.load(open(os.path.join(HERE, "config.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    for name, tpl in (cfg.get("account_format") or {}).get("pools", {}).items():
+        if "{n}" not in tpl:
+            continue
+        prefix = tpl.split("{n}", 1)[0].rstrip("_")
+        if prefix and prefix not in POOL_PREFIX:
+            POOL_PREFIX[prefix] = name
+        POOL_LABEL.setdefault(name, name.title())
+
+_load_config_pools()
+
 
 def token() -> str:
     t = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()

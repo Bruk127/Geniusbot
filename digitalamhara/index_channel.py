@@ -268,7 +268,8 @@ def main():
     tok = token()
     state = load_json(STATE, {"last_id": 0})
     existing = load_json(OUT, {"entries": [], "last_id": 0})
-    entries = {f"{e['number']}:{e['course']}": e for e in existing.get("entries", [])}
+    entries = {f"{e.get('label') or '?'}:{e['number']}:{e['course']}": e
+               for e in existing.get("entries", [])}
 
     if args.check:
         print(f"indexed certificates: {len(entries)}")
@@ -296,8 +297,9 @@ def main():
     elif args.full:
         end = 3000
     else:
-        # probe forward in blocks; scan() stops itself after TAIL_MISSES misses
-        end = max(start + 200, int(state.get("last_id", 0)) + 200)
+        # probe far enough for a big batch of photo+doc pairs; scan() stops
+        # itself after TAIL_MISSES consecutive misses so an empty tail is cheap
+        end = max(start + 200, last_seen + 5000)
 
     print(f"[scan] {start}..{end} | already indexed {len(entries)}")
     last_ok = scan(tok, start, end, entries)
