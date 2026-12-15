@@ -237,9 +237,12 @@ function mainMenu() {
   }
   rows.push([
     { text: '📊 Stats', callback_data: 'stats' },
-    { text: '⌨️ Search by number', callback_data: 'type' },
+    { text: '⏳ Worker status', callback_data: 'status' },
   ]);
-  rows.push([{ text: '🚀 Run a batch', callback_data: 'run' }]);
+  rows.push([
+    { text: '⌨️ Search by number', callback_data: 'type' },
+    { text: '🚀 Run a batch', callback_data: 'run' },
+  ]);
   return {
     text:
       `*Certificate search*\n\n` +
@@ -521,6 +524,46 @@ async function dispatchWalk(inputs) {
   }
 }
 
+async function workerStatus() {
+  const gh = process.env.GITHUB_DISPATCH_TOKEN;
+  if (!gh) return 'Worker status unavailable.';
+  const headers = {
+    authorization: `Bearer ${gh}`,
+    accept: 'application/vnd.github+json',
+    'user-agent': 'digitalamhara-cert-search',
+  };
+  try {
+    const r = await fetch(
+      `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1&t=${Date.now()}`,
+      { headers },
+    );
+    if (!r.ok) return 'Worker status unavailable.';
+    const j = await r.json();
+    const run = (j.workflow_runs || [])[0];
+    if (!run) return 'No batches yet.';
+    const startMs = Date.parse(run.run_started_at || run.created_at || Date.now());
+    const mins = Math.max(0, Math.round((Date.now() - startMs) / 60000));
+    const title = String(run.display_title || 'batch').replace(/^walk:\s*/i, '');
+    if (run.status !== 'completed') {
+      let step = '';
+      try {
+        const jr = await fetch(`${run.jobs_url}?t=${Date.now()}`, { headers });
+        if (jr.ok) {
+          const jj = await jr.json();
+          const job = (jj.jobs || [])[0];
+          const live = (job?.steps || []).find((s) => s.status === 'in_progress');
+          if (live) step = live.name;
+        }
+      } catch { /* keep generic */ }
+      return `⏳ Running — ${mins}m\n${title}` + (step ? `\nStep: ${step}` : '');
+    }
+    const icon = run.conclusion === 'success' ? '✅' : run.conclusion === 'cancelled' ? '⏹' : '⚠️';
+    return `${icon} Last batch: ${run.conclusion} — ${mins}m\n${title}`;
+  } catch {
+    return 'Worker status unavailable.';
+  }
+}
+
 function parseRunArgs(text) {
   const body = text.replace(/^\/run(@\w+)?/i, '').trim();
   let courses = '1';
@@ -607,7 +650,7 @@ async function handleMessage(token, message) {
         chat_id: chatId,
         text: `✅ Started\n\n` +
           `*${shownAccounts}* · Course ${courseText}\n\n` +
-          `Certificates post to the channel as they finish.`,
+          `Certificates post to the channel as they finish.\nCheck progress: /status`,
         parse_mode: 'Markdown',
       });
       return { ok: true, run: 'dispatched', accounts, courses, pool };
@@ -655,6 +698,15 @@ async function handleMessage(token, message) {
   if (/^\/stats(@\w+)?$/i.test(text)) {
     await call(token, 'sendMessage', { chat_id: chatId, ...statsScreen() });
     return { ok: true, stats: true };
+  }
+  if (/^\/status(@\w+)?$/i.test(text)) {
+    const textStatus = await workerStatus();
+    await call(token, 'sendMessage', {
+      chat_id: chatId,
+      text: textStatus,
+      reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
+    });
+    return { ok: true, status: true };
   }
 
   const parsed = parseInput(text);
@@ -714,6 +766,15 @@ async function handleCallback(token, cq) {
     await edit(statsScreen());
     await ack();
     return { ok: true, stats: true };
+  }
+  if (data === 'status') {
+    await ack();
+    await call(token, 'sendMessage', {
+      chat_id: chatId,
+      text: await workerStatus(),
+      reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
+    });
+    return { ok: true, status: true };
   }
   if (data === 'run') {
     await ack();

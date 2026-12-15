@@ -16,6 +16,8 @@ import os
 import re
 import subprocess
 import sys
+import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, "config.json")
@@ -40,6 +42,26 @@ def sh(cmd, log):
     p = subprocess.run(cmd, cwd=HERE)
     print(f"[run] exit {p.returncode}", flush=True)
     return p.returncode
+
+
+def notify(text):
+    """Short Telegram progress note to the admin DM; skipped if no token."""
+    tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not tok:
+        tf = os.path.join(HERE, ".tg_token")
+        if os.path.exists(tf):
+            tok = open(tf, encoding="utf-8").read().strip()
+    if not tok:
+        return
+    try:
+        import requests
+        requests.post(
+            f"https://api.telegram.org/bot{tok}/sendMessage",
+            data={"chat_id": 7373296624, "text": text[:900]},
+            timeout=12,
+        )
+    except Exception:
+        pass
 
 
 def main():
@@ -91,18 +113,57 @@ def main():
 
     numbers = sorted({t.split(":")[-1] for t in tokens})
     workers = args.workers or str(max(1, min(len(tokens), 30)))
+    acct_text = ", ".join(t.split(":")[-1] for t in tokens)
+    course_text = ", ".join(str(c) for c in courses)
+    t_start = time.time()
+    notify(f"⏳ Worker started\n{acct_text} · Course {course_text}")
 
+    # Watch the cert folder while workers run; post each PDF the moment it
+    # lands instead of waiting for the whole batch to drain.
+    certs_dir = os.path.join(HERE, "certs")
+    os.makedirs(certs_dir, exist_ok=True)
+    stop_watch = threading.Event()
+    seen_pdf = set()
+
+    def watch_posts():
+        while not stop_watch.is_set():
+            try:
+                now = {f for f in os.listdir(certs_dir) if f.lower().endswith(".pdf")}
+                fresh = now - seen_pdf
+                if fresh and all(os.path.getsize(os.path.join(certs_dir, f)) > 10000 for f in fresh):
+                    time.sleep(1.5)
+                    r = subprocess.run(["bash", "post_locked.sh", "--only", *tokens],
+                                       cwd=HERE)
+                    if r.returncode == 0:
+                        seen_pdf.update(fresh)
+                elif fresh:
+                    # still being written; check again on the next tick
+                    pass
+            except Exception as e:
+                print(f"[watch] post check failed: {e}", flush=True)
+            stop_watch.wait(5)
+
+    watcher = threading.Thread(target=watch_posts, daemon=True)
+    watcher.start()
+
+    procs = []
     if 1 in courses:
-        sh([sys.executable, "-u", "parallel.py", "--fast", *tokens,
-            "--workers", workers], None)
-
+        procs.append(("course1", subprocess.Popen(
+            [sys.executable, "-u", "parallel.py", "--fast", *tokens,
+             "--workers", workers], cwd=HERE)))
     adv = [c for c in courses if c in (2, 3)]
     if adv:
-        sh([sys.executable, "-u", "multicourse.py", "run", *tokens,
-            "--courses", *[str(c) for c in adv]], None)
+        procs.append(("advanced", subprocess.Popen(
+            [sys.executable, "-u", "multicourse.py", "run", *tokens,
+             "--courses", *[str(c) for c in adv]], cwd=HERE)))
+    for name, p in procs:
+        rc = p.wait()
+        print(f"[run] {name} exit {rc}", flush=True)
 
-    # post whatever got produced (tg_post skips anything already in the ledger;
-    # pool:number keeps same-number accounts from different pools apart)
+    stop_watch.set()
+    watcher.join(timeout=10)
+
+    # final sweep for anything that landed during the last tick
     sh([sys.executable, "-u", "tg_post.py", "--only", *tokens], None)
 
     # refresh the channel index the bot reads from raw GitHub
@@ -112,6 +173,8 @@ def main():
                "certs/channel_scan_state.json"]
     if added:
         changed.append("config.json")
+    mins = int((time.time() - t_start) / 60)
+    notify(f"✅ Worker finished — {mins}m\n{acct_text} · Course {course_text}")
     print("CHANGED=" + " ".join(changed), flush=True)
 
 

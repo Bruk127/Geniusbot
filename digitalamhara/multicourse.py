@@ -131,7 +131,8 @@ def main():
             tasks.append((n, qs, bank, courseid, f"{label}-{tag}",
                           f"course{tag[-1]}_certificate_{label}.pdf"))
     results = []
-    with ThreadPoolExecutor(max_workers=min(len(tasks), 6)) as pool:
+    mc_workers = int(os.environ.get("MULTICOURSE_WORKERS", "12"))
+    with ThreadPoolExecutor(max_workers=min(len(tasks), mc_workers)) as pool:
         futs = [pool.submit(run_account, *t) for t in tasks]
         for f in futs:
             results.append(f.result()); print("[multicourse]", results[-1], flush=True)

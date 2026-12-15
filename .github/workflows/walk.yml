@@ -1,5 +1,8 @@
 name: Walk certificates
 
+run-name: >-
+  walk: ${{ inputs.accounts || inputs.pool_name || 'batch' }} c=${{ inputs.courses || '1' }}
+
 on:
   workflow_dispatch:
     inputs:

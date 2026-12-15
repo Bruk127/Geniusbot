@@ -5,7 +5,7 @@ cd "$(dirname "$0")" || exit 1
 NUMS="${1:?numbers}"
 LOG="${2:-/dev/null}"
 declare -A done
-for tick in $(seq 1 360); do
+for tick in $(seq 1 1440); do
   all=1
   for n in $NUMS; do
     [ "${done[$n]:-0}" = 1 ] && continue
