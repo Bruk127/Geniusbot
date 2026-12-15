@@ -70,15 +70,24 @@ def main():
         print("CHANGED=" + ("config.json" if added else ""), flush=True)
         return
 
-    courses = []
-    for c in re.split(r"[\s,]+", args.courses.strip()):
-        if not c:
+    # Courses accept single numbers and inclusive ranges: `1-3` is 1,2,3.
+    courses = set()
+    for raw in re.split(r"[\s,]+", args.courses.strip()):
+        if not raw:
             continue
-        n = int(c)
-        if n not in (1, 2, 3):
-            raise SystemExit(f"course {c} not handled (1, 2, 3)")
-        courses.append(n)
-    courses = sorted(set(courses))
+        m = re.fullmatch(r"(\d+)\s*-\s*(\d+)", raw)
+        if m:
+            lo, hi = int(m.group(1)), int(m.group(2))
+            if lo > hi:
+                lo, hi = hi, lo
+            if lo < 1 or hi > 3:
+                raise SystemExit(f"course range {raw!r} outside 1-3")
+            courses.update(range(lo, hi + 1))
+            continue
+        if not raw.isdigit() or int(raw) not in (1, 2, 3):
+            raise SystemExit(f"course {raw!r} not handled (1, 2, 3 or 1-3)")
+        courses.add(int(raw))
+    courses = sorted(courses)
 
     numbers = sorted({t.split(":")[-1] for t in tokens})
     workers = args.workers or str(max(1, min(len(tokens), 30)))

@@ -379,6 +379,101 @@ async function sendNumber(token, chatId, pool, number) {
   return { found: hits.length, sent };
 }
 
+// ---------------------------------------------------------------- work auth
+
+// Search is open to everyone. Work commands (/run, /pool) need a chat that
+// logged in with WORK_PASSWORD. Sessions live in bot/auth.json in the repo so
+// they survive Vercel cold starts instead of dying with a lambda instance.
+const WORK_PASSWORD = process.env.WORK_PASSWORD || '';
+const AUTH_FILE = 'digitalamhara/bot/auth.json';
+const AUTH_RAW = `https://raw.githubusercontent.com/${process.env.GITHUB_REPO || 'Bruk127/Geniusbot'}/main/${AUTH_FILE}`;
+const AUTH_API = `https://api.github.com/repos/${process.env.GITHUB_REPO || 'Bruk127/Geniusbot'}/contents/${AUTH_FILE}`;
+const AUTH_TTL_MS = 15 * 1000;
+let AUTH_STATE = null;
+let AUTH_FETCHED = 0;
+
+async function ghHeaders() {
+  const gh = process.env.GITHUB_DISPATCH_TOKEN;
+  const h = {
+    accept: 'application/vnd.github+json',
+    'user-agent': 'digitalamhara-cert-search',
+  };
+  if (gh) h.authorization = `Bearer ${gh}`;
+  return h;
+}
+
+async function loadAuth(force = false) {
+  if (!force && AUTH_STATE && Date.now() - AUTH_FETCHED < AUTH_TTL_MS) return AUTH_STATE;
+  AUTH_FETCHED = Date.now();
+  try {
+    const r = await fetch(AUTH_RAW, { cache: 'no-store' });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.chats && typeof j.chats === 'object') AUTH_STATE = j;
+    }
+  } catch { /* keep last known state */ }
+  if (!AUTH_STATE) AUTH_STATE = { chats: {} };
+  return AUTH_STATE;
+}
+
+async function isAuthed(chatId) {
+  if (!WORK_PASSWORD) return false;
+  const a = await loadAuth();
+  return Boolean(a.chats[String(chatId)]);
+}
+
+async function setAuthed(chatId, on) {
+  const a = await loadAuth(true);
+  const chats = { ...(a.chats || {}) };
+  if (on) chats[String(chatId)] = Math.floor(Date.now() / 1000);
+  else delete chats[String(chatId)];
+  const next = { ...a, chats };
+  AUTH_STATE = next;
+  AUTH_FETCHED = Date.now();
+  const gh = process.env.GITHUB_DISPATCH_TOKEN;
+  if (!gh) return;
+  try {
+    let sha;
+    const get = await fetch(AUTH_API, { headers: await ghHeaders() });
+    if (get.ok) sha = (await get.json()).sha;
+    const body = {
+      message: on ? `bot: login ${chatId}` : `bot: logout ${chatId}`,
+      content: Buffer.from(JSON.stringify(next, null, 1) + '\n').toString('base64'),
+      branch: 'main',
+    };
+    if (sha) body.sha = sha;
+    await fetch(AUTH_API, {
+      method: 'PUT',
+      headers: { ...(await ghHeaders()), 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch { /* in-memory auth still active for this instance */ }
+}
+
+const LOCKED_TEXT =
+  '🔒 Work is locked.\n\n' +
+  'Search is open to everyone — tap a pool, send a number or a name.\n' +
+  'To run batches, send: `/login <password>`';
+
+function expandCourseSpec(spec) {
+  const out = new Set();
+  for (const part of String(spec).split(',')) {
+    const t = part.trim();
+    if (!t) continue;
+    const m = t.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (m) {
+      let lo = Number(m[1]), hi = Number(m[2]);
+      if (lo > hi) [lo, hi] = [hi, lo];
+      for (let i = lo; i <= hi; i++) out.add(i);
+    } else if (/^\d+$/.test(t)) {
+      out.add(Number(t));
+    } else {
+      return spec;
+    }
+  }
+  return [...out].sort().join(',') || spec;
+}
+
 // ---------------------------------------------------------------- dispatch
 
 const GITHUB_REPO = process.env.GITHUB_REPO || 'Bruk127/Geniusbot';
@@ -414,11 +509,11 @@ function parseRunArgs(text) {
   for (const tok of body.split(/\s+/)) {
     if (!tok) continue;
     let m;
-    if ((m = tok.match(/^(?:c|courses?)=([0-9,]+)$/i))) courses = m[1];
+    if ((m = tok.match(/^(?:c|courses?)=([0-9,-]+)$/i))) courses = expandCourseSpec(m[1]);
     else if ((m = tok.match(/^(?:p|pool)=([A-Za-z][\w.-]*)$/i))) pool = m[1];
     else acct.push(tok);
   }
-  return { accounts: acct.join(' '), courses, pool };
+  return { accounts: acct.join(' '), courses: expandCourseSpec(courses), pool };
 }
 
 // ---------------------------------------------------------------- handlers
@@ -428,12 +523,58 @@ async function handleMessage(token, message) {
   const text = (message.text || '').trim();
   await refreshIndex();
 
+  if (/^\/login(@\w+)?\b/i.test(text)) {
+    const pw = text.replace(/^\/login(@\w+)?\s*/i, '').trim();
+    if (!WORK_PASSWORD) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: 'WORK_PASSWORD is not configured on the bot.' });
+      return { ok: false, login: 'unconfigured' };
+    }
+    if (!pw) {
+      await call(token, 'sendMessage', {
+        chat_id: chatId,
+        text: 'Usage: `/login <password>`',
+        parse_mode: 'Markdown',
+      });
+      return { ok: true, login: 'usage' };
+    }
+    if (pw !== WORK_PASSWORD) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: 'Wrong password.' });
+      return { ok: false, login: 'wrong' };
+    }
+    await setAuthed(chatId, true);
+    await call(token, 'sendMessage', {
+      chat_id: chatId,
+      text: '🔓 Work unlocked for this chat.\n`/run` and `/pool` are active. Search stays open to everyone.\n\nLogout: `/logout`',
+      parse_mode: 'Markdown',
+      reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
+    });
+    return { ok: true, login: 'ok' };
+  }
+
+  if (/^\/logout(@\w+)?\b/i.test(text)) {
+    await setAuthed(chatId, false);
+    await call(token, 'sendMessage', { chat_id: chatId, text: '🔒 Logged out.' });
+    return { ok: true, logout: true };
+  }
+
   if (/^\/run(@\w+)?\b/i.test(text)) {
-    const { accounts, courses, pool } = parseRunArgs(text);
+    let runText = text;
+    if (!(await isAuthed(chatId))) {
+      const rest = text.replace(/^\/run(@\w+)?\s*/i, '').trim();
+      const first = rest.split(/\s+/)[0] || '';
+      if (WORK_PASSWORD && first === WORK_PASSWORD) {
+        await setAuthed(chatId, true);
+        runText = '/run ' + rest.slice(first.length).trim();
+      } else {
+        await call(token, 'sendMessage', { chat_id: chatId, parse_mode: 'Markdown', text: LOCKED_TEXT });
+        return { ok: false, run: 'locked' };
+      }
+    }
+    const { accounts, courses, pool } = parseRunArgs(runText);
     if (!accounts) {
       await call(token, 'sendMessage', {
         chat_id: chatId,
-        text: 'Usage: `/run nigus:1338,488 c=1,3`\n`c=` defaults to 1, bare numbers use the `p=` pool (nigus).',
+        text: 'Usage: `/run nigus:1338,488 c=1-3`\n`c=` takes 1, 2, 3, or ranges like 1-3 (includes 2). Bare numbers use `p=` pool (nigus).',
         parse_mode: 'Markdown',
       });
       return { ok: true, run: 'usage' };
@@ -460,6 +601,10 @@ async function handleMessage(token, message) {
   }
 
   if (/^\/pool(@\w+)?\b/i.test(text)) {
+    if (!(await isAuthed(chatId))) {
+      await call(token, 'sendMessage', { chat_id: chatId, parse_mode: 'Markdown', text: LOCKED_TEXT });
+      return { ok: false, pool: 'locked' };
+    }
     const m = text.match(/^\/pool(@\w+)?\s+([A-Za-z][\w.-]*)\s+(\S+\{n\}\S*@\S+)/i);
     if (!m) {
       await call(token, 'sendMessage', {
@@ -552,13 +697,22 @@ async function handleCallback(token, cq) {
   }
   if (data === 'run') {
     await ack();
+    if (!(await isAuthed(chatId))) {
+      await call(token, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'Markdown',
+        text: LOCKED_TEXT,
+      });
+      return { ok: false, run: 'locked' };
+    }
     await call(token, 'sendMessage', {
       chat_id: chatId,
       parse_mode: 'Markdown',
       text:
         '*Run a batch*\n\n' +
-        '```\n/run nigus:1338,488 c=1,3\n/run catholik:742 p=catholik c=1\n/pool habib habib_sec{n}_@gmail.com\n```\n' +
-        '`c=` is the course (1, 2, 3). Bare numbers use `p=` pool, default nigus.\n' +
+        '```\n/run nigus:1338,488 c=1-3\n/run catholik:742 p=catholik c=1\n/pool habib habib_sec{n}_@gmail.com\n```\n' +
+        '`c=` is the course: 1, 2, 3, or a range like `1-3` (includes 2). Bare numbers use `p=` pool, default nigus.\n' +
+        '`/login <password>` unlocks work for this chat; `/logout` locks it.\n' +
         'The walk runs on GitHub Actions — nothing has to be awake on your side.',
       reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
     });
@@ -601,10 +755,9 @@ async function handleCallback(token, cq) {
 }
 
 function normalise(message) {
-  const text = (message.text || '')
-    .replace(/^\/\w+(@\w+)?\s*/, '')
-    .replace(/^@\w+\s*/, '');
-  return { ...message, text: text || message.text || '' };
+  // Keep bot commands intact (/run, /pool, /login, /logout, /menu, /stats);
+  // stripping the slash here made every work command look like search text.
+  return { ...message, text: (message.text || '').trim() };
 }
 
 module.exports = {
