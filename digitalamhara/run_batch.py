@@ -75,19 +75,21 @@ class Progress:
             self._send(self._render())
 
     def _render(self):
-        cells = 10
+        cells = 20
+        blocks = "█" * cells
+        track = "░" * cells
         if self.finished:
             pct = 100
-            dots = "🟢" * cells
+            bar = blocks
             icon = "⚠️" if self.failed else "✅"
             mins = max(1, int((time.time() - self.t0) / 60)) if getattr(self, "t0", None) else 1
-            return f"{icon} Finished\n{self.title}\n\n{dots} 100%\n{mins}m"
+            return f"{icon} Finished\n{self.title}\n\n{bar} 100%\n{mins}m"
         pct = int(round(100 * self.done / self.total))
         pct = max(0, min(100, pct))
         filled = int(round(pct / 100 * cells))
-        dots = "🟢" * filled + "⚪" * (cells - filled)
+        bar = blocks[:filled] + track[filled:]
         icon = "⏳" if (self.done // 2) % 2 == 0 else "⌛"
-        return (f"{icon} Running\n{self.title}\n\n{dots} {pct}%\n"
+        return (f"{icon} Running\n{self.title}\n\n{bar} {pct}%\n"
                 f"{self.done}/{self.total} quizzes")
 
     def _post(self, method, data):
