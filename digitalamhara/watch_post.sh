@@ -4,6 +4,7 @@
 cd "$(dirname "$0")" || exit 1
 NUMS="${1:?numbers}"
 LOG="${2:-/dev/null}"
+COURSE_TAG="${3:-}"
 ADMIN_CHAT="7373296624"
 
 notify() {
@@ -17,7 +18,11 @@ notify() {
 
 find_cert() {
   local n="$1"
-  ls certs/*.pdf 2>/dev/null | grep -E "(^|/|[^0-9])${n}\.pdf$" | head -1
+  if [ -n "$COURSE_TAG" ]; then
+    ls certs/course${COURSE_TAG}_certificate_*.pdf 2>/dev/null | grep -E "(^|/|[^0-9])${n}\.pdf$" | head -1
+  else
+    ls certs/*.pdf 2>/dev/null | grep -E "(^|/|[^0-9])${n}\.pdf$" | head -1
+  fi
 }
 
 declare -A done
