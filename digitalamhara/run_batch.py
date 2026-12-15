@@ -57,6 +57,21 @@ def bot_token():
     return tok
 
 
+def notify(text):
+    tok = bot_token()
+    if not tok:
+        return
+    try:
+        import requests
+        requests.post(
+            f"https://api.telegram.org/bot{tok}/sendMessage",
+            data={"chat_id": ADMIN_CHAT, "text": text[:900]},
+            timeout=12,
+        )
+    except Exception:
+        pass
+
+
 class Progress:
     """Single Telegram message edited as quizzes finish: smooth progress bar."""
 
@@ -277,7 +292,12 @@ def main():
                "certs/channel_scan_state.json"]
     if added:
         changed.append("config.json")
-    progress.finish(ok=all(rc == 0 for rc in exit_codes))
+    ok = all(rc == 0 for rc in exit_codes)
+    progress.finish(ok=ok)
+    if ok:
+        notify(f"🏁 Batch finished — {acct_text} · Course {course_text}\nCertificates are posted to @digitalAmharacert.")
+    else:
+        notify(f"⚠️ Batch finished with errors — {acct_text} · Course {course_text}")
     print("CHANGED=" + " ".join(changed), flush=True)
 
 
