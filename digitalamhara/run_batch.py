@@ -86,6 +86,7 @@ class Progress:
         self.msg_id = None
         self.lock = threading.Lock()
         self.last_edit = 0.0
+        self.seen = set()
         if self.tok:
             self._send(self._render())
 
@@ -135,9 +136,15 @@ class Progress:
     def start(self):
         self.t0 = time.time()
 
-    def bump(self):
+    def bump(self, key=None):
         with self.lock:
-            self.done += 1
+            if key is not None:
+                if key in self.seen:
+                    return
+                self.seen.add(key)
+                self.done = min(self.total, len(self.seen))
+            else:
+                self.done = min(self.total, self.done + 1)
             if self.tok and self.done > 0:
                 now = time.time()
                 if now - self.last_edit >= 1.2:
@@ -249,7 +256,7 @@ def main():
              "--courses", *[str(c) for c in adv]], cwd=HERE,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)))
 
-    quiz_line = re.compile(r"^\[[^\]]+\] \[quiz .*?\] ")
+    quiz_line = re.compile(r"^\[([^\]]+)\] \[quiz (\d+) ")
     exit_codes = []
 
     def pump(proc):
@@ -257,8 +264,9 @@ def main():
             for line in iter(proc.stdout.readline, ""):
                 sys.stdout.write(line)
                 sys.stdout.flush()
-                if quiz_line.match(line):
-                    progress.bump()
+                m = quiz_line.match(line)
+                if m:
+                    progress.bump(f"{m.group(1)}:{m.group(2)}")
         except Exception:
             pass
         finally:

@@ -1,7 +1,7 @@
 {
- "count": 517,
- "last_id": 1136,
- "built_at": "2026-12-15T16:20:28",
+ "count": 522,
+ "last_id": 1146,
+ "built_at": "2026-12-15T17:23:08",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -3701,6 +3701,17 @@
    "document": 411
   },
   {
+   "number": "1549",
+   "label": "Nigus",
+   "name": "Abdurohman Girma gizachew",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "FBsaPVql8N",
+   "photo": 1137,
+   "document": 1138
+  },
+  {
    "number": "1559",
    "label": "Nigus",
    "name": "Blen Deresse Ayele",
@@ -4117,6 +4128,17 @@
    "code": "q9FEpFtd0P",
    "photo": 592,
    "document": 593
+  },
+  {
+   "number": "175",
+   "label": "Nigus",
+   "name": "Rabia Endris ahmed",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "Cba3Ho4aYH",
+   "photo": 1145,
+   "document": 1146
   },
   {
    "number": "191",
@@ -4614,6 +4636,17 @@
    "document": 72
   },
   {
+   "number": "1080",
+   "label": "Nigus",
+   "name": "Mohammed Hassen Bogale",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "cAVCyd0fW3",
+   "photo": 1139,
+   "document": 1140
+  },
+  {
    "number": "1084",
    "label": "Nigus",
    "name": "Mubarek Abdurezak Hussen",
@@ -4777,6 +4810,28 @@
    "code": "cVDeRjdZFH",
    "photo": 179,
    "document": 180
+  },
+  {
+   "number": "1470",
+   "label": "Nigus",
+   "name": "Rahmet Endris yimer",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "gExOlPqV98",
+   "photo": 1141,
+   "document": 1142
+  },
+  {
+   "number": "1475",
+   "label": "Nigus",
+   "name": "Sintayehu Yimer mohammed",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "oAIxHZnHiy",
+   "photo": 1143,
+   "document": 1144
   },
   {
    "number": "1481",
