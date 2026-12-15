@@ -1,7 +1,7 @@
 {
- "count": 522,
- "last_id": 1146,
- "built_at": "2026-12-15T17:23:08",
+ "count": 547,
+ "last_id": 1196,
+ "built_at": "2026-12-15T17:34:58",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -49,6 +49,17 @@
    "document": 1098
   },
   {
+   "number": "36",
+   "label": "Catholik",
+   "name": "Azariya Liben Blata",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "TYG9Kb3CTw",
+   "photo": 1153,
+   "document": 1154
+  },
+  {
    "number": "48",
    "label": "Catholik",
    "name": "Hilina Fisha Zerihun",
@@ -82,6 +93,17 @@
    "document": 1054
   },
   {
+   "number": "65",
+   "label": "Catholik",
+   "name": "Netsanet Baye Moges",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "eRyaDfUNFz",
+   "photo": 1175,
+   "document": 1176
+  },
+  {
    "number": "66",
    "label": "Catholik",
    "name": "Newal Esmael Yimam",
@@ -93,6 +115,17 @@
    "document": 1064
   },
   {
+   "number": "73",
+   "label": "Catholik",
+   "name": "Sofoniyas Netsanet Ahmed",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "RnyUua5tKy",
+   "photo": 1183,
+   "document": 1184
+  },
+  {
    "number": "77",
    "label": "Catholik",
    "name": "Tewdros Geletaw Mengestu",
@@ -102,6 +135,17 @@
    "code": "2bTcO9EFC9",
    "photo": 1073,
    "document": 1074
+  },
+  {
+   "number": "78",
+   "label": "Catholik",
+   "name": "Tsion Alemayehu Mekonen",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "OmPSHUeeku",
+   "photo": 1191,
+   "document": 1192
   },
   {
    "number": "89",
@@ -412,6 +456,17 @@
    "document": 681
   },
   {
+   "number": "155",
+   "label": "Catholik",
+   "name": "Ahlam M/D Seid",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "3wi7prs4C7",
+   "photo": 1147,
+   "document": 1148
+  },
+  {
    "number": "156",
    "label": "Nigus",
    "name": "Hayat Seid muhammed",
@@ -476,6 +531,17 @@
    "code": "XzYGD3PjUt",
    "photo": 416,
    "document": 417
+  },
+  {
+   "number": "173",
+   "label": "Catholik",
+   "name": "Eldana Solomon Tesema",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "blsIJRnwUe",
+   "photo": 1149,
+   "document": 1150
   },
   {
    "number": "173",
@@ -652,6 +718,17 @@
    "code": "uaHeKiBWwS",
    "photo": 424,
    "document": 425
+  },
+  {
+   "number": "214",
+   "label": "Catholik",
+   "name": "Yostina Nesim Girma",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "3AcqIBihFP",
+   "photo": 1151,
+   "document": 1152
   },
   {
    "number": "216",
@@ -1061,6 +1138,17 @@
    "document": 697
   },
   {
+   "number": "416",
+   "label": "Catholik",
+   "name": "Adriyana Jemal Hussien",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "vHoWJJNd77",
+   "photo": 1155,
+   "document": 1156
+  },
+  {
    "number": "423",
    "label": "Nigus",
    "name": "Sumeya Endris Hassen",
@@ -1169,6 +1257,17 @@
    "code": "MzbZtCyRFi",
    "photo": 470,
    "document": 471
+  },
+  {
+   "number": "513",
+   "label": "Catholik",
+   "name": "Hebron Belete Mulugeta",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "nPWyw0HdZY",
+   "photo": 1157,
+   "document": 1158
   },
   {
    "number": "513",
@@ -1347,6 +1446,17 @@
    "document": 255
   },
   {
+   "number": "602",
+   "label": "Catholik",
+   "name": "Adiam Assefa Destaw",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "QZ6qSE8lg9",
+   "photo": 1159,
+   "document": 1160
+  },
+  {
    "number": "603",
    "label": "Catholik",
    "name": "Adoniyas Mesele Dessalegn",
@@ -1358,6 +1468,28 @@
    "document": 1110
   },
   {
+   "number": "604",
+   "label": "Catholik",
+   "name": "Afomiya Abiy Haile",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "yQbtsRlwML",
+   "photo": 1161,
+   "document": 1162
+  },
+  {
+   "number": "605",
+   "label": "Catholik",
+   "name": "Ahelam Mekonnen Ymer",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "gFiIpqgFh3",
+   "photo": 1163,
+   "document": 1164
+  },
+  {
    "number": "605",
    "label": "Nigus",
    "name": "Amir Abdela yassin",
@@ -1367,6 +1499,17 @@
    "code": "zPGsgctYyq",
    "photo": 260,
    "document": 261
+  },
+  {
+   "number": "606",
+   "label": "Catholik",
+   "name": "Aklesiya Yohannes Alemu",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "w3sJEs49De",
+   "photo": 1165,
+   "document": 1166
   },
   {
    "number": "606",
@@ -1400,6 +1543,17 @@
    "code": "CqbAPMRDoK",
    "photo": 1055,
    "document": 1056
+  },
+  {
+   "number": "615",
+   "label": "Catholik",
+   "name": "Biruktawit Mengesha Ymer",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "sxJDA4qZ6M",
+   "photo": 1167,
+   "document": 1168
   },
   {
    "number": "615",
@@ -1468,6 +1622,17 @@
    "document": 481
   },
   {
+   "number": "640",
+   "label": "Catholik",
+   "name": "Nadiya Seid Adem",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "CLYSSdvbUq",
+   "photo": 1169,
+   "document": 1170
+  },
+  {
    "number": "641",
    "label": "Catholik",
    "name": "Nahom Daniel Tadesse",
@@ -1477,6 +1642,17 @@
    "code": "a3AZpCfzmv",
    "photo": 951,
    "document": 952
+  },
+  {
+   "number": "643",
+   "label": "Catholik",
+   "name": "Nesrelah Ephrem Fikru",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "ATdPYe1OED",
+   "photo": 1171,
+   "document": 1172
   },
   {
    "number": "645",
@@ -1501,6 +1677,17 @@
    "document": 1062
   },
   {
+   "number": "648",
+   "label": "Catholik",
+   "name": "Rihana Seid Ahmed",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "6b6TunlATI",
+   "photo": 1173,
+   "document": 1174
+  },
+  {
    "number": "650",
    "label": "Hotie Sec",
    "name": "Afomiya Wendwesen",
@@ -1521,6 +1708,17 @@
    "code": "hcEtPUW1dH",
    "photo": 524,
    "document": 525
+  },
+  {
+   "number": "652",
+   "label": "Catholik",
+   "name": "Samuel Tesfaye Ejigu",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "NRbDUc4zyO",
+   "photo": 1177,
+   "document": 1178
   },
   {
    "number": "656",
@@ -1554,6 +1752,17 @@
    "code": "tJbplZGtbp",
    "photo": 953,
    "document": 954
+  },
+  {
+   "number": "663",
+   "label": "Catholik",
+   "name": "Yonas Shiferaw Seyid",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "lN9WM0PIqt",
+   "photo": 1179,
+   "document": 1180
   },
   {
    "number": "666",
@@ -1697,6 +1906,17 @@
    "code": "QZUMkzQVJy",
    "photo": 35,
    "document": 36
+  },
+  {
+   "number": "691",
+   "label": "Catholik",
+   "name": "Eyosias Zewdu Asefa",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "S6B0lxQSmU",
+   "photo": 1181,
+   "document": 1182
   },
   {
    "number": "695",
@@ -1931,6 +2151,17 @@
   },
   {
    "number": "734",
+   "label": "Catholik",
+   "name": "Abdulaziz Jemal Enidrise",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "1sCAZWT0H9",
+   "photo": 1185,
+   "document": 1186
+  },
+  {
+   "number": "734",
    "label": "Nigus",
    "name": "Nesib Ahmed Mohammed",
    "course": 1,
@@ -2073,6 +2304,17 @@
    "document": 886
   },
   {
+   "number": "757",
+   "label": "Catholik",
+   "name": "Habib Eshetu Ahimed",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "XinPp4Twli",
+   "photo": 1187,
+   "document": 1188
+  },
+  {
    "number": "761",
    "label": "Catholik",
    "name": "Hikma Seid Mekonen",
@@ -2150,6 +2392,17 @@
    "document": 779
   },
   {
+   "number": "778",
+   "label": "Catholik",
+   "name": "Samuel Sisay Berihun",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "Hp4XwmknUI",
+   "photo": 1189,
+   "document": 1190
+  },
+  {
    "number": "779",
    "label": "Nigus",
    "name": "Hayat Mohammed yimer",
@@ -2183,6 +2436,17 @@
    "document": 1080
   },
   {
+   "number": "786",
+   "label": "Catholik",
+   "name": "Surafel Seyoum Assefa",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "PsfssdEByH",
+   "photo": 1193,
+   "document": 1194
+  },
+  {
    "number": "792",
    "label": "Catholik",
    "name": "Yenus Shimelis Assefa",
@@ -2214,6 +2478,17 @@
    "code": "fKCApOFjrj",
    "photo": 27,
    "document": 28
+  },
+  {
+   "number": "798",
+   "label": "Catholik",
+   "name": "Husniya Kedir Muhdin",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "S5gOZA5tIY",
+   "photo": 1195,
+   "document": 1196
   },
   {
    "number": "800",
