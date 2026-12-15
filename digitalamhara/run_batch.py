@@ -44,24 +44,95 @@ def sh(cmd, log):
     return p.returncode
 
 
-def notify(text):
-    """Short Telegram progress note to the admin DM; skipped if no token."""
+QUIZ_TOTALS = {1: 31, 2: 30, 3: 26}
+ADMIN_CHAT = 7373296624
+
+
+def bot_token():
     tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not tok:
         tf = os.path.join(HERE, ".tg_token")
         if os.path.exists(tf):
             tok = open(tf, encoding="utf-8").read().strip()
-    if not tok:
-        return
-    try:
-        import requests
-        requests.post(
-            f"https://api.telegram.org/bot{tok}/sendMessage",
-            data={"chat_id": 7373296624, "text": text[:900]},
-            timeout=12,
-        )
-    except Exception:
-        pass
+    return tok
+
+
+class Progress:
+    """Single Telegram message edited as quizzes finish: smooth progress bar."""
+
+    def __init__(self, title, total):
+        self.tok = bot_token()
+        self.chat = ADMIN_CHAT
+        self.title = title
+        self.total = max(1, int(total))
+        self.done = 0
+        self.finished = False
+        self.failed = False
+        self.msg_id = None
+        self.lock = threading.Lock()
+        self.last_edit = 0.0
+        if self.tok:
+            self._send(self._render())
+
+    def _render(self):
+        cells = 10
+        if self.finished:
+            pct = 100
+            dots = "🟢" * cells
+            icon = "⚠️" if self.failed else "✅"
+            mins = max(1, int((time.time() - self.t0) / 60)) if getattr(self, "t0", None) else 1
+            return f"{icon} Finished\n{self.title}\n\n{dots} 100%\n{mins}m"
+        pct = int(round(100 * self.done / self.total))
+        pct = max(0, min(100, pct))
+        filled = int(round(pct / 100 * cells))
+        dots = "🟢" * filled + "⚪" * (cells - filled)
+        icon = "⏳" if (self.done // 2) % 2 == 0 else "⌛"
+        return (f"{icon} Running\n{self.title}\n\n{dots} {pct}%\n"
+                f"{self.done}/{self.total} quizzes")
+
+    def _post(self, method, data):
+        try:
+            import requests
+            r = requests.post(f"https://api.telegram.org/bot{self.tok}/{method}",
+                              data=data, timeout=12)
+            j = r.json()
+            if j.get("ok"):
+                return j.get("result")
+        except Exception:
+            pass
+        return None
+
+    def _send(self, text):
+        res = self._post("sendMessage", {"chat_id": self.chat, "text": text})
+        if isinstance(res, dict):
+            self.msg_id = res.get("message_id")
+
+    def _edit(self, text):
+        if not self.msg_id:
+            self._send(text)
+        else:
+            self._post("editMessageText", {"chat_id": self.chat,
+                                           "message_id": self.msg_id,
+                                           "text": text})
+
+    def start(self):
+        self.t0 = time.time()
+
+    def bump(self):
+        with self.lock:
+            self.done += 1
+            if self.tok and self.done > 0:
+                now = time.time()
+                if now - self.last_edit >= 1.2:
+                    self.last_edit = now
+                    self._edit(self._render())
+
+    def finish(self, ok=True):
+        with self.lock:
+            self.finished = True
+            self.failed = not ok
+            if self.tok:
+                self._edit(self._render())
 
 
 def main():
@@ -116,7 +187,9 @@ def main():
     acct_text = ", ".join(t.split(":")[-1] for t in tokens)
     course_text = ", ".join(str(c) for c in courses)
     t_start = time.time()
-    notify(f"⏳ Worker started\n{acct_text} · Course {course_text}")
+    total_quizzes = len(tokens) * sum(QUIZ_TOTALS[c] for c in courses)
+    progress = Progress(f"{acct_text} · Course {course_text}", total_quizzes)
+    progress.start()
 
     # Watch the cert folder while workers run; post each PDF the moment it
     # lands instead of waiting for the whole batch to drain.
@@ -150,15 +223,44 @@ def main():
     if 1 in courses:
         procs.append(("course1", subprocess.Popen(
             [sys.executable, "-u", "parallel.py", "--fast", *tokens,
-             "--workers", workers], cwd=HERE)))
+             "--workers", workers], cwd=HERE,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)))
     adv = [c for c in courses if c in (2, 3)]
     if adv:
         procs.append(("advanced", subprocess.Popen(
             [sys.executable, "-u", "multicourse.py", "run", *tokens,
-             "--courses", *[str(c) for c in adv]], cwd=HERE)))
+             "--courses", *[str(c) for c in adv]], cwd=HERE,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)))
+
+    quiz_line = re.compile(r"^\[[^\]]+\] \[quiz .*?\] ")
+    exit_codes = []
+
+    def pump(proc):
+        try:
+            for line in iter(proc.stdout.readline, ""):
+                sys.stdout.write(line)
+                sys.stdout.flush()
+                if quiz_line.match(line):
+                    progress.bump()
+        except Exception:
+            pass
+        finally:
+            try:
+                proc.stdout.close()
+            except Exception:
+                pass
+
+    readers = []
+    for _, p in procs:
+        t = threading.Thread(target=pump, args=(p,), daemon=True)
+        t.start()
+        readers.append(t)
     for name, p in procs:
         rc = p.wait()
+        exit_codes.append(rc)
         print(f"[run] {name} exit {rc}", flush=True)
+    for t in readers:
+        t.join(timeout=10)
 
     stop_watch.set()
     watcher.join(timeout=10)
@@ -173,8 +275,7 @@ def main():
                "certs/channel_scan_state.json"]
     if added:
         changed.append("config.json")
-    mins = int((time.time() - t_start) / 60)
-    notify(f"✅ Worker finished — {mins}m\n{acct_text} · Course {course_text}")
+    progress.finish(ok=all(rc == 0 for rc in exit_codes))
     print("CHANGED=" + " ".join(changed), flush=True)
 
 
