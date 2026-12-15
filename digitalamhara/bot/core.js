@@ -556,6 +556,29 @@ async function fetchRuns(limit = 10) {
   }
 }
 
+async function cancelRun(runId) {
+  const gh = process.env.GITHUB_DISPATCH_TOKEN;
+  if (!gh) return { ok: false, error: 'unavailable' };
+  try {
+    const r = await fetch(
+      `https://api.github.com/repos/${GITHUB_REPO}/actions/runs/${encodeURIComponent(runId)}/cancel`,
+      {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${gh}`,
+          accept: 'application/vnd.github+json',
+          'user-agent': 'digitalamhara-cert-search',
+        },
+      },
+    );
+    if (r.status === 202 || r.ok) return { ok: true };
+    const t = await r.text().catch(() => '');
+    return { ok: false, error: t.slice(0, 120) };
+  } catch (e) {
+    return { ok: false, error: String(e.message).slice(0, 120) };
+  }
+}
+
 function runTitle(run) {
   return String(run.display_title || 'batch').replace(/^walk:\s*/i, '');
 }
@@ -590,7 +613,7 @@ async function statusScreen() {
   if (active) lines.push(`▶️ Now: ${runTitle(active)} — ${runMins(active)}m`);
   if (queued) lines.push(`🕒 Next: ${runTitle(queued)} — waiting`);
   if (!active && !queued) lines.push(`Last: ${runLine(runs[0])}`);
-  lines.push('', 'Pick a batch to see details, or see all.');
+  lines.push('', 'Pick a batch to see details, or see all.\nBatch detail has ⏹ Cancel.');
   const rows = runs.slice(0, 6).map((r) => [{
     text: `${runIcon(r)} ${runTitle(r).slice(0, 28)}`,
     callback_data: `st|${r.id}`,
@@ -652,15 +675,17 @@ async function statusDetail(runId) {
         }
       }
     } catch { /* keep detail summary */ }
+    const active = run.status !== 'completed';
+    const rows = [];
+    if (active) rows.push([{ text: '⏹ Cancel this batch', callback_data: `cx|${run.id}` }]);
+    rows.push([{ text: '◀️ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]);
     return {
       text: lines.join('\n'),
       parse_mode: 'Markdown',
-      reply_markup: {
-        inline_keyboard: [[{ text: '◀️ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]],
-      },
+      reply_markup: { inline_keyboard: rows },
     };
   } catch {
-    return { text: 'Worker status unavailable.' };
+    return { text: 'Worker status unavailable.', reply_markup: { inline_keyboard: [[{ text: '◀️ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]] } };
   }
 }
 
@@ -894,9 +919,19 @@ async function handleMessage(token, message) {
   }
 
   if (/^\/cancel(@\w+)?$/i.test(text)) {
-    RUN_DRAFT.delete(String(chatId));
-    await call(token, 'sendMessage', { chat_id: chatId, text: 'Cancelled.', reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] } });
-    return { ok: true, cancel: true };
+    if (RUN_DRAFT.has(String(chatId))) {
+      RUN_DRAFT.delete(String(chatId));
+      await call(token, 'sendMessage', { chat_id: chatId, text: 'Draft cancelled.', reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] } });
+      return { ok: true, cancel: 'draft' };
+    }
+    const view = await statusScreen();
+    await call(token, 'sendMessage', {
+      chat_id: chatId,
+      text: view.text + '\n\nPick a batch, then tap ⏹ Cancel this batch.',
+      parse_mode: view.parse_mode,
+      reply_markup: view.reply_markup,
+    });
+    return { ok: true, cancel: 'picker' };
   }
   if (!text || /^\/(start|menu)(@\w+)?$/i.test(text)) {
     RUN_DRAFT.delete(String(chatId));
@@ -1050,6 +1085,45 @@ async function handleCallback(token, cq) {
       },
     });
     return { ok: true, run: 'await_accounts', courses, pool: draft.pool };
+  }
+  if (parts[0] === 'cx' || parts[0] === 'cy') {
+    await ack();
+    if (!isWorkUser(from)) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: WORK_LOCKED });
+      return { ok: false, cancel: 'not_allowed' };
+    }
+    if (!(await isAuthed(chatId))) {
+      await call(token, 'sendMessage', { chat_id: chatId, parse_mode: 'Markdown', text: LOCKED_TEXT });
+      return { ok: false, cancel: 'locked' };
+    }
+    const runId = parts[1];
+    if (!runId) { await edit(await statusScreen()); return { ok: true, cancel: 'no_run' }; }
+    if (parts[0] === 'cx') {
+      await edit({
+        text: `⏹ *Cancel this batch?*\n\nBatch: \`${runId}\`\nThis stops the batch now. Certificates already posted stay in the channel.`,
+        parse_mode: 'Markdown',
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: '✅ Yes, cancel it', callback_data: `cy|${runId}` }],
+            [{ text: '◀️ No, keep it', callback_data: `st|${runId}` }],
+          ],
+        },
+      });
+      return { ok: true, cancel: 'confirm', run: runId };
+    }
+    const res = await cancelRun(runId);
+    if (!res.ok) {
+      await edit({
+        text: `Could not cancel that batch.${res.error ? `\n${res.error}` : ''}`,
+        reply_markup: { inline_keyboard: [[{ text: '◀️ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]] },
+      });
+      return { ok: false, cancel: 'failed', error: res.error };
+    }
+    await edit({
+      text: '⏹ Cancel sent. The batch stops now.\nCertificates already posted stay in the channel.',
+      reply_markup: { inline_keyboard: [[{ text: '⏳ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]] },
+    });
+    return { ok: true, cancel: 'sent', run: runId };
   }
   if (parts[0] === 'st') {
     await ack();
