@@ -1,7 +1,7 @@
 {
- "count": 516,
- "last_id": 1134,
- "built_at": "2026-12-15T16:09:49",
+ "count": 517,
+ "last_id": 1136,
+ "built_at": "2026-12-15T16:20:28",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -3358,6 +3358,17 @@
    "code": "sEJzT5qJNj",
    "photo": 135,
    "document": 136
+  },
+  {
+   "number": "1402",
+   "label": "Nigus",
+   "name": "Nebil Seid eshetu",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 15, 2026",
+   "code": "g1oaxEKAzg",
+   "photo": 1135,
+   "document": 1136
   },
   {
    "number": "1407",
