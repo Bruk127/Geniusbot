@@ -1,0 +1,121 @@
+name: Walk certificates
+
+on:
+  workflow_dispatch:
+    inputs:
+      accounts:
+        description: "pool:number tokens, space or comma separated (e.g. nigus:1338 nigus:488)"
+        required: false
+        default: ""
+        type: string
+      courses:
+        description: "Display courses to run: 1, 2, 3 (comma separated)"
+        required: false
+        default: "1"
+        type: string
+      default_pool:
+        description: "Pool used for bare numbers"
+        required: false
+        default: "nigus"
+        type: string
+      pool_name:
+        description: "New pool name to save (optional, with pool_template)"
+        required: false
+        default: ""
+        type: string
+      pool_template:
+        description: "Pool email template containing {n} (optional)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: walk-certificates
+  cancel-in-progress: false
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install --quiet requests pypdf PyMuPDF
+
+      - name: Write bot token
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "TELEGRAM_BOT_TOKEN secret is not set" >&2
+            exit 1
+          fi
+          printf '%s' "$TELEGRAM_BOT_TOKEN" > digitalamhara/.tg_token
+          chmod 600 digitalamhara/.tg_token
+
+      - name: Run batch
+        env:
+          ACCOUNTS: ${{ inputs.accounts }}
+          COURSES: ${{ inputs.courses }}
+          DEFAULT_POOL: ${{ inputs.default_pool }}
+          POOL_NAME: ${{ inputs.pool_name }}
+          POOL_TEMPLATE: ${{ inputs.pool_template }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        working-directory: digitalamhara
+        run: |
+          python3 -u run_batch.py \
+            --accounts "$ACCOUNTS" \
+            --courses "${COURSES:-1}" \
+            --default-pool "${DEFAULT_POOL:-nigus}" \
+            --pool-name "$POOL_NAME" \
+            --pool-template "$POOL_TEMPLATE" | tee ../walk.log
+
+      - name: Commit ledger, index and pool config
+        env:
+          RUN_ACCOUNTS: ${{ inputs.accounts }}
+          RUN_COURSES: ${{ inputs.courses }}
+          RUN_POOL: ${{ inputs.pool_name }}
+        run: |
+          git config user.name "cert-worker"
+          git config user.email "cert-worker@users.noreply.github.com"
+          git add -f digitalamhara/certs/tg_posted.json \
+                     digitalamhara/certs/channel_index.json \
+                     digitalamhara/certs/channel_scan_state.json \
+                     digitalamhara/bot/channel_index.json
+          if [ -f digitalamhara/config.json ]; then
+            git add digitalamhara/config.json
+          fi
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+            exit 0
+          fi
+          msg="walk: ${RUN_ACCOUNTS:-${RUN_POOL:-batch}} c=${RUN_COURSES:-1}"
+          git commit -m "$msg"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main || true
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo "push failed after retries" >&2
+          exit 1
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: walk-log
+          path: walk.log
+          if-no-files-found: ignore
+          retention-days: 14

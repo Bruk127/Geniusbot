@@ -61,12 +61,14 @@ POOL_LABEL = {
     "hotie": "Hotie",
     "makal": "Makalwold",
     "catholik": "Catholik",
+    "merkez": "Merkez",
 }
 POOL_PREFIX = {
     "nigus_micheal": "nigus",
     "hotie_sec": "hotie",
     "makalwold": "makal",
     "dessie_catholik": "catholik",
+    "merkezel_sec": "merkez",
 }
 
 
@@ -204,20 +206,38 @@ def main(argv: list[str]) -> int:
         print("no PDFs in certs/", file=sys.stderr)
         return 1
 
-    wanted = None
+    # --only accepts bare numbers (any pool) or pool:number / label:number
+    # pairs, so two pools sharing a number never post each other's PDF.
+    wanted_numbers = set()
+    wanted_pairs = set()
     if args.only:
-        wanted = set()
         for w in args.only:
-            wanted.add(str(w).split(":")[-1].strip())
+            w = str(w).strip()
+            if ":" in w:
+                left, num = w.rsplit(":", 1)
+                wanted_pairs.add((left.lower(), num.strip()))
+            else:
+                wanted_numbers.add(w)
 
     ledger = load_ledger()
     tok = None if args.dry_run else token()
     posted = 0
 
     for fname in pdfs:
-        pool, number = parse_filename(fname)
-        if wanted and number not in wanted:
+        try:
+            pool, number = parse_filename(fname)
+        except SystemExit as e:
+            print(f"[warn] {e}", file=sys.stderr)
             continue
+        if args.only:
+            key = (pool.lower(), number)
+            stem = re.sub(r"^course\d+_certificate_", "", fname)
+            stem = re.sub(r"\.pdf$", "", stem)
+            prefix = stem[: len(stem) - len(number)].rstrip("_").lower()
+            labels = {pool.lower(), prefix}
+            pair_hit = any(lbl in labels and num == number for lbl, num in wanted_pairs)
+            if number not in wanted_numbers and not pair_hit:
+                continue
         path = os.path.join(CERTS, fname)
         text, cert = caption_for(path, pool, number)
         done = ledger.get(fname, {})

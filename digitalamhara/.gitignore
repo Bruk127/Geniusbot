@@ -5,9 +5,14 @@ cert_try.bin
 bg.png
 .tg_token
 certs/*.pdf
-certs/tg_posted.json
 run-*.log
 bot/manifest.json
 queue.log
 run-tgpost-final.log
 bot.log
+
+# committed so the Actions worker and the bot share one ledger/index
+!certs/tg_posted.json
+!certs/channel_index.json
+!certs/channel_scan_state.json
+!bot/channel_index.json

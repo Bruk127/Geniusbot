@@ -1,18 +1,34 @@
-// digitalamhara/bot/core.js — cert search bot, button driven.
-// Tapping beats typing: pool -> number -> certificate. Text search still works
-// for anyone who prefers it. No dependencies, Node 18+.
+// digitalamhara/bot/core.js — certificate search over the channel archive.
+//
+// The channel IS the store. Every certificate ever posted is in it, and
+// channel_index.json maps number -> message id. Delivery is copyMessage from
+// the channel, so nothing is uploaded, stored, or billed twice.
+//
+// Navigation is taps, not typing: pool -> hundred-range -> number -> cert.
+// Typing still works for numbers and names. Node 18+, no dependencies.
 
-const MANIFEST = require('./manifest.json');
+let INDEX_FILE = {};
+try { INDEX_FILE = require('./channel_index.json'); }
+catch { try { INDEX_FILE = require('./manifest.json'); } catch { INDEX_FILE = { entries: [] }; } }
 
 const API = (token, method) => `https://api.telegram.org/bot${token}/${method}`;
-const CHANNEL = MANIFEST.channel || '@digitalAmharacert';
+
+const CHANNEL = INDEX_FILE.channel || '@digitalAmharacert';
 
 const MAX_TOKENS = 60;
 const GAP_MS = 300;
 const MAX_ATTEMPTS = 4;
-const PER_PAGE = 9;
+const PER_PAGE = 12;
+const RANGE_STEP = 100;
+const GRID_THRESHOLD = 24;      // pools smaller than this skip the range screen
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const COURSE_NAMES = {
+  1: 'Basic Digital Literacy',
+  2: 'Intermediate Digital Literacy',
+  3: 'Advanced Digital Literacy',
+};
 
 async function call(token, method, body) {
   let lastErr;
@@ -26,7 +42,7 @@ async function call(token, method, body) {
       });
     } catch (e) {
       lastErr = e;
-      await sleep(1000 * (attempt + 1));
+      await sleep(800 * (attempt + 1));
       continue;
     }
     const data = await res.json().catch(() => ({}));
@@ -43,222 +59,442 @@ async function call(token, method, body) {
 
 // ---------------------------------------------------------------- index
 
-const ENTRIES = MANIFEST.entries || [];
-
-const POOL_ORDER = ['nigus', 'hotie', 'makal', 'catholik'];
-const POOL_ICON = { nigus: '🟢', hotie: '🔵', makal: '🟣', catholik: '🟠' };
-
-function buildIndex(entries) {
-  const byKey = new Map();
-  const byNumber = new Map();
-  const byEmail = new Map();
-  const byPool = new Map();
-  const push = (map, k, v) => {
-    if (!map.has(k)) map.set(k, []);
-    map.get(k).push(v);
-  };
-  for (const e of entries) {
-    push(byKey, `${e.pool}:${e.number}`, e);
-    push(byNumber, String(e.number), e);
-    if (e.email) push(byEmail, e.email.toLowerCase(), e);
-    push(byPool, e.pool, e);
-  }
-  for (const list of byPool.values()) {
-    list.sort((a, b) => Number(a.number) - Number(b.number) || a.course - b.course);
-  }
-  return { byKey, byNumber, byEmail, byPool };
+function slug(label) {
+  return String(label || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(' ')[0] || 'other';
 }
 
-const INDEX = buildIndex(ENTRIES);
+function normaliseEntry(e) {
+  return {
+    number: String(e.number),
+    label: e.label || 'Unknown',
+    pool: slug(e.label),
+    name: e.name || '',
+    course: Number(e.course) || 1,
+    course_name: e.course_name || COURSE_NAMES[Number(e.course)] || 'Certificate',
+    date: e.date || '',
+    code: e.code || '',
+    photo: e.photo || null,
+    document: e.document || null,
+  };
+}
 
-function pools() {
-  const known = new Set([...INDEX.byPool.keys(), ...POOL_ORDER]);
-  return [...known].filter((p) => INDEX.byPool.has(p));
+let ENTRIES = [];
+let BY_NUMBER = new Map();
+let BY_POOL = new Map();
+let BY_KEY = new Map();
+let POOLS = [];
+
+function buildIndex() {
+  BY_NUMBER = new Map();
+  BY_POOL = new Map();
+  BY_KEY = new Map();
+  ENTRIES = (INDEX_FILE.entries || []).map(normaliseEntry);
+  const labelOf = new Map();
+  for (const e of ENTRIES) {
+    if (!BY_NUMBER.has(e.number)) BY_NUMBER.set(e.number, []);
+    BY_NUMBER.get(e.number).push(e);
+
+    const key = `${e.pool}:${e.number}`;
+    if (!BY_KEY.has(key)) BY_KEY.set(key, []);
+    BY_KEY.get(key).push(e);
+
+    if (!BY_POOL.has(e.pool)) BY_POOL.set(e.pool, new Map());
+    const m = BY_POOL.get(e.pool);
+    if (!m.has(e.number)) m.set(e.number, []);
+    m.get(e.number).push(e);
+    labelOf.set(e.pool, e.label);
+  }
+
+  POOLS = [...BY_POOL.keys()].map((p) => {
+    const nums = [...BY_POOL.get(p).keys()].map(Number).sort((a, b) => a - b);
+    return {
+      pool: p,
+      label: labelOf.get(p) || p,
+      numbers: nums,
+      entries: [...BY_POOL.get(p).values()].reduce((n, v) => n + v.length, 0),
+    };
+  }).sort((a, b) => b.entries - a.entries);
+}
+
+buildIndex();
+
+// The walker workflow commits a fresh channel_index.json to the repo after each
+// batch. Pull it straight from raw GitHub, so a new certificate is searchable
+// without a redeploy. Bundled copy is the offline fallback.
+const INDEX_URL = 'https://raw.githubusercontent.com/Bruk127/Geniusbot/main/digitalamhara/bot/channel_index.json';
+const INDEX_TTL_MS = 30 * 1000;
+let LAST_FETCH = 0;
+
+async function refreshIndex(force = false) {
+  if (!force && Date.now() - LAST_FETCH < INDEX_TTL_MS) return;
+  LAST_FETCH = Date.now();
+  try {
+    const r = await fetch(INDEX_URL, { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j && Array.isArray(j.entries) && j.entries.length) {
+      INDEX_FILE = j;
+      buildIndex();
+    }
+  } catch { /* offline: keep bundled index */ }
+}
+
+function poolMeta(pool) {
+  return POOLS.find((p) => p.pool === pool) || null;
+}
+
+function certsFor(pool, number) {
+  return BY_KEY.get(`${pool}:${number}`) || BY_NUMBER.get(String(number)) || [];
 }
 
 // ---------------------------------------------------------------- parse
 
+function resolve(token) {
+  const t = String(token).trim();
+  if (!t) return [];
+
+  const qualified = t.match(/^([A-Za-z][\w.-]*):(\d+)$/);
+  if (qualified) {
+    const hits = BY_KEY.get(`${slug(qualified[1])}:${qualified[2]}`);
+    if (hits) return hits;
+    return BY_NUMBER.get(qualified[2]) || [];
+  }
+
+  if (/^\d+$/.test(t)) return BY_NUMBER.get(t) || [];
+
+  const digits = t.match(/(\d+)/);
+  if (digits && BY_NUMBER.has(digits[1])) return BY_NUMBER.get(digits[1]);
+
+  if (t.length >= 3) {
+    const needle = t.toLowerCase();
+    return ENTRIES.filter((e) => e.name.toLowerCase().includes(needle)).slice(0, 20);
+  }
+  return [];
+}
+
 function parseInput(text) {
   const raw = String(text || '')
-    .replace(/[`,]/g, ',')
     .split(/[\s,;]+/)
-    .map((t) => t.trim().replace(/[.)\]]+$/, ''))
+    .map((s) => s.trim().replace(/[.)\]]+$/, ''))
     .filter(Boolean)
     .slice(0, MAX_TOKENS);
 
   const seen = new Set();
   const out = [];
   for (const token of raw) {
-    const key = token.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const k = token.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
     out.push({ raw: token, hits: resolve(token) });
   }
   return out;
 }
 
-function resolve(token) {
-  const t = String(token).trim();
-  if (t.includes('@')) return INDEX.byEmail.get(t.toLowerCase()) || [];
-  const poolRef = t.match(/^([A-Za-z][\w.-]*):(\d+)$/);
-  if (poolRef) {
-    const [, pool, num] = poolRef;
-    return INDEX.byKey.get(`${pool.toLowerCase()}:${num}`) || [];
-  }
-  if (/^\d+$/.test(t)) return INDEX.byNumber.get(t) || [];
-  const local = INDEX.byEmail.get(`${t.replace(/_+$/, '')}@gmail.com`.toLowerCase());
-  if (local) return local;
-  const stripped = t.match(/(\d+)_?$/);
-  if (stripped) return INDEX.byNumber.get(stripped[1]) || [];
-  return [];
-}
-
-// ---------------------------------------------------------------- view
+// ---------------------------------------------------------------- views
 
 function captionFor(e) {
-  const label = e.label || e.pool;
-  const course = e.course_name || `Course ${e.course}: Basic Digital Literacy`;
-  const bits = [course, e.date].filter(Boolean).join(', ');
-  const code = e.code ? `, Code: ${e.code}` : '';
-  return `${e.number} ${label}\n${e.name}\n${bits}${code}\n${e.number} ${label}`;
-}
-
-function shortName(name) {
-  const first = String(name || '').split(/\s+/)[0] || '';
-  return first.length > 14 ? `${first.slice(0, 13)}…` : first;
+  const line1 = `${e.number} ${e.label}`;
+  const line3 = `Course ${e.course}: ${e.course_name}, ${e.date}, Code: ${e.code}`;
+  return `${line1}\n${e.name}\n${line3}\n${line1}`;
 }
 
 function mainMenu() {
-  const ps = pools();
   const rows = [];
-  for (let i = 0; i < ps.length; i += 2) {
-    rows.push(
-      ps.slice(i, i + 2).map((p) => ({
-        text: `${POOL_ICON[p] || '•'} ${cap(p)} (${INDEX.byPool.get(p).length})`,
-        callback_data: `p|${p}|0`,
-      })),
-    );
+  for (const p of POOLS) {
+    rows.push([{
+      text: `${p.label} — ${p.numbers.length} numbers`,
+      callback_data: `p|${p.pool}`,
+    }]);
   }
-  rows.push([{ text: '📊 Stats', callback_data: 'stats' }]);
-  rows.push([{ text: '⌨️ Type numbers instead', callback_data: 'type' }]);
+  rows.push([
+    { text: '📊 Stats', callback_data: 'stats' },
+    { text: '⌨️ Search by number', callback_data: 'type' },
+  ]);
+  rows.push([{ text: '🚀 Run a batch', callback_data: 'run' }]);
   return {
     text:
       `*Certificate search*\n\n` +
-      `${ENTRIES.length} certificates on file.\n\n` +
-      `Tap a batch, then tap a number.`,
-    reply_markup: { inline_keyboard: rows },
+      `${BY_NUMBER.size} numbers · ${ENTRIES.length} certificates\n\n` +
+      `Tap a batch, then a number.`,
     parse_mode: 'Markdown',
+    reply_markup: { inline_keyboard: rows },
   };
 }
 
-function cap(s) {
-  return String(s).charAt(0).toUpperCase() + String(s).slice(1);
+function numberButton(pool, number, certs) {
+  const label = certs.length > 1 ? `${number} ·${certs.length}` : `${number}`;
+  return { text: label, callback_data: `n|${pool}|${number}|0` };
 }
 
-function poolPage(pool, page) {
-  const list = INDEX.byPool.get(pool) || [];
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+function gridRows(pool, numbers, page, back) {
+  const pages = Math.max(1, Math.ceil(numbers.length / PER_PAGE));
   const p = Math.min(Math.max(0, page), pages - 1);
-  const slice = list.slice(p * PER_PAGE, p * PER_PAGE + PER_PAGE);
+  const slice = numbers.slice(p * PER_PAGE, p * PER_PAGE + PER_PAGE);
 
   const rows = [];
   for (let i = 0; i < slice.length; i += 3) {
-    rows.push(
-      slice.slice(i, i + 3).map((e) => ({
-        text: e.course > 1 ? `${e.number}·C${e.course}` : `${e.number}`,
-        callback_data: `n|${e.pool}|${e.number}|${p}`,
-      })),
-    );
+    rows.push(slice.slice(i, i + 3).map((n) => numberButton(pool, n, certsFor(pool, n))));
   }
-  const nav = [];
   if (pages > 1) {
-    if (p > 0) nav.push({ text: '◀️', callback_data: `p|${pool}|${p - 1}` });
+    const nav = [];
+    if (p > 0) nav.push({ text: '◀️', callback_data: back(p - 1) });
     nav.push({ text: `${p + 1}/${pages}`, callback_data: 'noop' });
-    if (p < pages - 1) nav.push({ text: '▶️', callback_data: `p|${pool}|${p + 1}` });
+    if (p < pages - 1) nav.push({ text: '▶️', callback_data: back(p + 1) });
+    rows.push(nav);
   }
-  if (nav.length) rows.push(nav);
+  return { rows, page: p, pages };
+}
+
+function poolScreen(pool, page = 0) {
+  const meta = poolMeta(pool);
+  if (!meta) return mainMenu();
+
+  // small pools go straight to the number grid
+  if (meta.numbers.length <= GRID_THRESHOLD) {
+    const g = gridRows(pool, meta.numbers, page, (p) => `p|${pool}|${p}`);
+    return {
+      text: `*${meta.label}* — ${meta.numbers.length} numbers, ${meta.entries} certificates`,
+      parse_mode: 'Markdown',
+      reply_markup: {
+        inline_keyboard: [...g.rows, [{ text: '🏠 Menu', callback_data: 'menu' }]],
+      },
+    };
+  }
+
+  // large pools: pick a hundred-range first
+  const buckets = new Map();
+  for (const n of meta.numbers) {
+    const lo = Math.floor(n / RANGE_STEP) * RANGE_STEP;
+    if (!buckets.has(lo)) buckets.set(lo, 0);
+    buckets.set(lo, buckets.get(lo) + 1);
+  }
+  const rows = [];
+  let row = [];
+  for (const lo of [...buckets.keys()].sort((a, b) => a - b)) {
+    row.push({
+      text: `${lo}–${lo + RANGE_STEP - 1} (${buckets.get(lo)})`,
+      callback_data: `r|${pool}|${lo}`,
+    });
+    if (row.length === 2) { rows.push(row); row = []; }
+  }
+  if (row.length) rows.push(row);
   rows.push([{ text: '🏠 Menu', callback_data: 'menu' }]);
 
   return {
-    text: `${POOL_ICON[pool] || '•'} *${cap(pool)}* — ${list.length} certificate${list.length === 1 ? '' : 's'}\n\nTap a number. \`C2\`/\`C3\` means that course only.`,
-    reply_markup: { inline_keyboard: rows },
+    text:
+      `*${meta.label}* — ${meta.numbers.length} numbers, ${meta.entries} certificates\n\n` +
+      `Pick a range.`,
     parse_mode: 'Markdown',
+    reply_markup: { inline_keyboard: rows },
   };
 }
 
-function statsText() {
-  const lines = [`*Library*`, `${ENTRIES.length} certificates`, ''];
-  for (const p of pools()) {
-    const list = INDEX.byPool.get(p);
-    const courses = new Set(list.map((e) => e.course));
-    lines.push(`${POOL_ICON[p] || '•'} ${cap(p)} — ${list.length} (courses ${[...courses].sort().join(', ')})`);
+function rangeScreen(pool, lo, page = 0) {
+  const meta = poolMeta(pool);
+  if (!meta) return mainMenu();
+  const numbers = meta.numbers.filter((n) => n >= lo && n < lo + RANGE_STEP);
+  const g = gridRows(pool, numbers, page, (p) => `r|${pool}|${lo}|${p}`);
+  return {
+    text: `*${meta.label}* — ${lo}–${lo + RANGE_STEP - 1} (${numbers.length} numbers)`,
+    parse_mode: 'Markdown',
+    reply_markup: {
+      inline_keyboard: [
+        ...g.rows,
+        [
+          { text: '◀️ Ranges', callback_data: `p|${pool}` },
+          { text: '🏠 Menu', callback_data: 'menu' },
+        ],
+      ],
+    },
+  };
+}
+
+function statsScreen() {
+  const lines = ['*Library*', `${ENTRIES.length} certificates · ${BY_NUMBER.size} numbers`, ''];
+  for (const p of POOLS) {
+    const courses = [...new Set(
+      [...BY_POOL.get(p.pool).values()].flat().map((e) => e.course),
+    )].sort();
+    lines.push(`${p.label}: ${p.entries} (courses ${courses.join(', ')})`);
   }
-  return lines.join('\n');
+  return {
+    text: lines.join('\n'),
+    parse_mode: 'Markdown',
+    reply_markup: {
+      inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]],
+    },
+  };
 }
 
 // ---------------------------------------------------------------- send
 
 async function deliver(token, chatId, entry) {
+  // No caption override: copyMessage keeps the channel's own caption, which is
+  // already the canonical four lines. Rebuilding it here only risks drift.
+  const sent = [];
   if (entry.photo) {
     await call(token, 'copyMessage', {
-      chat_id: chatId, from_chat_id: CHANNEL,
-      message_id: entry.photo, caption: captionFor(entry),
+      chat_id: chatId,
+      from_chat_id: CHANNEL,
+      message_id: entry.photo,
     });
+    sent.push(entry.photo);
     await sleep(GAP_MS);
   }
   if (entry.document) {
     await call(token, 'copyMessage', {
-      chat_id: chatId, from_chat_id: CHANNEL,
-      message_id: entry.document, caption: captionFor(entry),
+      chat_id: chatId,
+      from_chat_id: CHANNEL,
+      message_id: entry.document,
     });
+    sent.push(entry.document);
     await sleep(GAP_MS);
   }
+  return sent;
 }
 
-async function sendCert(token, chatId, pool, number, page) {
-  const hits = INDEX.byKey.get(`${pool}:${number}`) || INDEX.byNumber.get(String(number)) || [];
+async function sendNumber(token, chatId, pool, number) {
+  const hits = certsFor(pool, number);
   if (!hits.length) {
     await call(token, 'sendMessage', {
       chat_id: chatId,
       text: `Didn't get that for ${number}.`,
-      reply_markup: { inline_keyboard: [[{ text: '◀️ Back', callback_data: `p|${pool}|${page || 0}` }]] },
+      reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
     });
     return { found: 0 };
   }
-  for (const e of hits) await deliver(token, chatId, e);
+  let sent = 0;
+  for (const e of hits) sent += (await deliver(token, chatId, e)).length;
   await call(token, 'sendMessage', {
     chat_id: chatId,
-    text: `✅ ${number} — ${hits.length} certificate${hits.length === 1 ? '' : 's'}`,
+    text: `✅ ${number} ${hits[0].label} — ${hits.length} certificate${hits.length === 1 ? '' : 's'}`,
     reply_markup: {
-      inline_keyboard: [[
-        { text: '◀️ Back', callback_data: `p|${pool}|${page || 0}` },
-        { text: '🏠 Menu', callback_data: 'menu' },
-      ]],
+      inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]],
     },
   });
-  return { found: hits.length };
+  return { found: hits.length, sent };
+}
+
+// ---------------------------------------------------------------- dispatch
+
+const GITHUB_REPO = process.env.GITHUB_REPO || 'Bruk127/Geniusbot';
+const WORKFLOW = 'walk.yml';
+
+async function dispatchWalk(inputs) {
+  const gh = process.env.GITHUB_DISPATCH_TOKEN;
+  if (!gh) throw new Error('GITHUB_DISPATCH_TOKEN not configured');
+  const res = await fetch(
+    `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}/dispatches`,
+    {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${gh}`,
+        accept: 'application/vnd.github+json',
+        'content-type': 'application/json',
+        'user-agent': 'digitalamhara-cert-search',
+      },
+      body: JSON.stringify({ ref: 'main', inputs }),
+    },
+  );
+  if (res.status !== 204) {
+    const t = await res.text().catch(() => '');
+    throw new Error(`GitHub dispatch ${res.status}: ${t.slice(0, 140)}`);
+  }
+}
+
+function parseRunArgs(text) {
+  const body = text.replace(/^\/run(@\w+)?/i, '').trim();
+  let courses = '1';
+  let pool = 'nigus';
+  const acct = [];
+  for (const tok of body.split(/\s+/)) {
+    if (!tok) continue;
+    let m;
+    if ((m = tok.match(/^(?:c|courses?)=([0-9,]+)$/i))) courses = m[1];
+    else if ((m = tok.match(/^(?:p|pool)=([A-Za-z][\w.-]*)$/i))) pool = m[1];
+    else acct.push(tok);
+  }
+  return { accounts: acct.join(' '), courses, pool };
 }
 
 // ---------------------------------------------------------------- handlers
 
 async function handleMessage(token, message) {
   const chatId = message.chat.id;
-  const text = message.text || '';
+  const text = (message.text || '').trim();
+  await refreshIndex();
 
-  if (!text || /^\/start(?:@\w+)?$|^\/menu(?:@\w+)?$/i.test(text.trim())) {
-    const m = mainMenu();
-    await call(token, 'sendMessage', { chat_id: chatId, ...m });
+  if (/^\/run(@\w+)?\b/i.test(text)) {
+    const { accounts, courses, pool } = parseRunArgs(text);
+    if (!accounts) {
+      await call(token, 'sendMessage', {
+        chat_id: chatId,
+        text: 'Usage: `/run nigus:1338,488 c=1,3`\n`c=` defaults to 1, bare numbers use the `p=` pool (nigus).',
+        parse_mode: 'Markdown',
+      });
+      return { ok: true, run: 'usage' };
+    }
+    try {
+      await dispatchWalk({ accounts, courses, default_pool: pool });
+      await call(token, 'sendMessage', {
+        chat_id: chatId,
+        text: `🚀 Queued on GitHub Actions\n\n` +
+          `accounts: \`${accounts}\`\n` +
+          `courses: \`${courses}\`\n` +
+          `pool: \`${pool}\`\n\n` +
+          `Certificates appear in the channel and in search as they land.`,
+        parse_mode: 'Markdown',
+      });
+      return { ok: true, run: 'dispatched', accounts, courses, pool };
+    } catch (e) {
+      await call(token, 'sendMessage', {
+        chat_id: chatId,
+        text: `Dispatch failed: ${String(e.message).slice(0, 200)}`,
+      });
+      return { ok: false, error: String(e.message).slice(0, 200) };
+    }
+  }
+
+  if (/^\/pool(@\w+)?\b/i.test(text)) {
+    const m = text.match(/^\/pool(@\w+)?\s+([A-Za-z][\w.-]*)\s+(\S+\{n\}\S*@\S+)/i);
+    if (!m) {
+      await call(token, 'sendMessage', {
+        chat_id: chatId,
+        text: 'Usage: `/pool habib habib_sec{n}_@gmail.com`',
+        parse_mode: 'Markdown',
+      });
+      return { ok: true, pool: 'usage' };
+    }
+    try {
+      await dispatchWalk({ pool_name: m[2], pool_template: m[3], accounts: '', courses: '1' });
+      await call(token, 'sendMessage', {
+        chat_id: chatId,
+        text: `🚀 Pool \`${m[2]}\` queued: \`${m[3]}\``,
+        parse_mode: 'Markdown',
+      });
+      return { ok: true, pool: m[2] };
+    } catch (e) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: `Dispatch failed: ${String(e.message).slice(0, 200)}` });
+      return { ok: false, error: String(e.message).slice(0, 200) };
+    }
+  }
+
+  if (!text || /^\/(start|menu)(@\w+)?$/i.test(text)) {
+    await call(token, 'sendMessage', { chat_id: chatId, ...mainMenu() });
     return { ok: true, menu: true };
   }
-  if (/^\/stats(?:@\w+)?$/i.test(text.trim())) {
-    await call(token, 'sendMessage', { chat_id: chatId, text: statsText(), parse_mode: 'Markdown' });
+  if (/^\/stats(@\w+)?$/i.test(text)) {
+    await call(token, 'sendMessage', { chat_id: chatId, ...statsScreen() });
     return { ok: true, stats: true };
   }
 
   const parsed = parseInput(text);
   if (!parsed.length) {
-    const m = mainMenu();
-    await call(token, 'sendMessage', { chat_id: chatId, ...m });
+    await call(token, 'sendMessage', { chat_id: chatId, ...mainMenu() });
     return { ok: true, empty: true };
   }
 
@@ -281,9 +517,7 @@ async function handleMessage(token, message) {
     await call(token, 'sendMessage', {
       chat_id: chatId,
       text: `Didn't get that for:\n${missing.map((m) => `• ${m.raw}`).join('\n')}`,
-      reply_markup: {
-        inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]],
-      },
+      reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
     });
   }
 
@@ -292,47 +526,49 @@ async function handleMessage(token, message) {
 
 async function handleCallback(token, cq) {
   const data = cq.data || '';
-  // A stale/expired callback id must never abort the tap: ack is best effort,
-  // the actual work happens regardless.
-  const ack = async (extra = {}) => {
-    try { await call(token, 'answerCallbackQuery', { callback_query_id: cq.id, ...extra }); }
-    catch { /* expired query id — ignore */ }
-  };
   const chatId = cq.message?.chat?.id;
   const msgId = cq.message?.message_id;
+  await refreshIndex();
+
+  const ack = async (extra = {}) => {
+    try { await call(token, 'answerCallbackQuery', { callback_query_id: cq.id, ...extra }); }
+    catch { /* expired query id — irrelevant to the delivery */ }
+  };
 
   const edit = async (view) => {
     try {
-      await call(token, 'editMessageText', {
-        chat_id: chatId, message_id: msgId, ...view,
-      });
+      await call(token, 'editMessageText', { chat_id: chatId, message_id: msgId, ...view });
     } catch {
-      await call(token, 'sendMessage', { chat_id: chatId, ...view });
+      try { await call(token, 'sendMessage', { chat_id: chatId, ...view }); } catch {}
     }
   };
 
-  if (data === 'noop') {
-    await ack();
-    return { ok: true };
-  }
-  if (data === 'menu') {
-    await edit(mainMenu());
-    await ack();
-    return { ok: true, menu: true };
-  }
+  if (data === 'noop') { await ack(); return { ok: true }; }
+  if (data === 'menu') { await edit(mainMenu()); await ack(); return { ok: true, menu: true }; }
   if (data === 'stats') {
+    await edit(statsScreen());
+    await ack();
+    return { ok: true, stats: true };
+  }
+  if (data === 'run') {
     await ack();
     await call(token, 'sendMessage', {
-      chat_id: chatId, text: statsText(), parse_mode: 'Markdown',
+      chat_id: chatId,
+      parse_mode: 'Markdown',
+      text:
+        '*Run a batch*\n\n' +
+        '```\n/run nigus:1338,488 c=1,3\n/run catholik:742 p=catholik c=1\n/pool habib habib_sec{n}_@gmail.com\n```\n' +
+        '`c=` is the course (1, 2, 3). Bare numbers use `p=` pool, default nigus.\n' +
+        'The walk runs on GitHub Actions — nothing has to be awake on your side.',
       reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
     });
-    return { ok: true, stats: true };
+    return { ok: true, run: 'help' };
   }
   if (data === 'type') {
     await ack();
     await call(token, 'sendMessage', {
       chat_id: chatId,
-      text: 'Send numbers separated by commas:\n`574, 651, catholik:1243`',
+      text: 'Send numbers, or part of a name:\n`574, 1251, catholik:564, Abdu`',
       parse_mode: 'Markdown',
       reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
     });
@@ -340,16 +576,23 @@ async function handleCallback(token, cq) {
   }
 
   const parts = data.split('|');
+
   if (parts[0] === 'p') {
     const [, pool, page] = parts;
+    await edit(poolScreen(pool, Number(page) || 0));
     await ack();
-    await edit(poolPage(pool, Number(page) || 0));
-    return { ok: true, page: `${pool}:${page}` };
+    return { ok: true, pool };
+  }
+  if (parts[0] === 'r') {
+    const [, pool, lo, page] = parts;
+    await edit(rangeScreen(pool, Number(lo) || 0, Number(page) || 0));
+    await ack();
+    return { ok: true, range: `${pool}:${lo}` };
   }
   if (parts[0] === 'n') {
-    const [, pool, number, page] = parts;
+    const [, pool, number] = parts;
     await ack({ text: `Sending ${number}…` });
-    const r = await sendCert(token, chatId, pool, number, Number(page) || 0);
+    const r = await sendNumber(token, chatId, pool, number);
     return { ok: true, number, ...r };
   }
 
@@ -358,12 +601,14 @@ async function handleCallback(token, cq) {
 }
 
 function normalise(message) {
-  let text = message.text || '';
-  text = text.replace(/^\/\w+(@\w+)?\s*/, '').replace(/^@\w+\s*/, '');
+  const text = (message.text || '')
+    .replace(/^\/\w+(@\w+)?\s*/, '')
+    .replace(/^@\w+\s*/, '');
   return { ...message, text: text || message.text || '' };
 }
 
 module.exports = {
-  handleMessage, handleCallback, normalise, parseInput, resolve,
-  captionFor, call, CHANNEL, MAX_TOKENS,
+  handleMessage, handleCallback, normalise,
+  parseInput, resolve, captionFor, call,
+  CHANNEL, MAX_TOKENS, pools: () => POOLS, entries: () => ENTRIES,
 };
