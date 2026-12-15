@@ -129,13 +129,38 @@ const INDEX_URL = 'https://raw.githubusercontent.com/Bruk127/Geniusbot/main/digi
 const INDEX_TTL_MS = 30 * 1000;
 let LAST_FETCH = 0;
 
+async function fetchRepoJson(path, rawUrl) {
+  const gh = process.env.GITHUB_DISPATCH_TOKEN;
+  if (gh) {
+    try {
+      const api = `https://api.github.com/repos/${process.env.GITHUB_REPO || 'Bruk127/Geniusbot'}/contents/${path}?ref=main&t=${Date.now()}`;
+      const r = await fetch(api, {
+        headers: {
+          authorization: `Bearer ${gh}`,
+          accept: 'application/vnd.github+json',
+          'user-agent': 'digitalamhara-cert-search',
+        },
+      });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.content) {
+          return JSON.parse(Buffer.from(j.content.replace(/\n/g, ''), 'base64').toString('utf8'));
+        }
+      }
+    } catch { /* fall back to raw */ }
+  }
+  try {
+    const r = await fetch(`${rawUrl}?t=${Date.now()}`, { cache: 'no-store' });
+    if (r.ok) return await r.json();
+  } catch { /* offline */ }
+  return null;
+}
+
 async function refreshIndex(force = false) {
   if (!force && Date.now() - LAST_FETCH < INDEX_TTL_MS) return;
   LAST_FETCH = Date.now();
   try {
-    const r = await fetch(INDEX_URL, { cache: 'no-store' });
-    if (!r.ok) return;
-    const j = await r.json();
+    const j = await fetchRepoJson('digitalamhara/bot/channel_index.json', INDEX_URL);
     if (j && Array.isArray(j.entries) && j.entries.length) {
       INDEX_FILE = j;
       buildIndex();
@@ -406,11 +431,8 @@ async function loadAuth(force = false) {
   if (!force && AUTH_STATE && Date.now() - AUTH_FETCHED < AUTH_TTL_MS) return AUTH_STATE;
   AUTH_FETCHED = Date.now();
   try {
-    const r = await fetch(AUTH_RAW, { cache: 'no-store' });
-    if (r.ok) {
-      const j = await r.json();
-      if (j && j.chats && typeof j.chats === 'object') AUTH_STATE = j;
-    }
+    const j = await fetchRepoJson(AUTH_FILE, AUTH_RAW);
+    if (j && j.chats && typeof j.chats === 'object') AUTH_STATE = j;
   } catch { /* keep last known state */ }
   if (!AUTH_STATE) AUTH_STATE = { chats: {} };
   return AUTH_STATE;
