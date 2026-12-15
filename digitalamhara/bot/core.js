@@ -227,7 +227,7 @@ function captionFor(e) {
   return `${line1}\n${e.name}\n${line3}\n${line1}`;
 }
 
-function mainMenu() {
+function mainMenu(from) {
   const rows = [];
   for (const p of POOLS) {
     rows.push([{
@@ -239,10 +239,9 @@ function mainMenu() {
     { text: '📊 Stats', callback_data: 'stats' },
     { text: '⏳ Worker status', callback_data: 'status' },
   ]);
-  rows.push([
-    { text: '⌨️ Search by number', callback_data: 'type' },
-    { text: '🚀 Run a batch', callback_data: 'run' },
-  ]);
+  const last = [{ text: '⌨️ Search by number', callback_data: 'type' }];
+  if (isWorkUser(from)) last.push({ text: '🚀 Run a batch', callback_data: 'run' });
+  rows.push(last);
   return {
     text:
       `*Certificate search*\n\n` +
@@ -413,6 +412,8 @@ async function sendNumber(token, chatId, pool, number) {
 // logged in with WORK_PASSWORD. Sessions live in bot/auth.json in the repo so
 // they survive Vercel cold starts instead of dying with a lambda instance.
 const WORK_PASSWORD = process.env.WORK_PASSWORD || '';
+const WORK_USERNAME = (process.env.WORK_USERNAME || 'nameofbless').replace(/^@/, '').toLowerCase();
+const WORK_LOCKED = `🔒 Only @${WORK_USERNAME} can run batches.\nSearch is open to everyone.`;
 const AUTH_FILE = 'digitalamhara/bot/auth.json';
 const AUTH_RAW = `https://raw.githubusercontent.com/${process.env.GITHUB_REPO || 'Bruk127/Geniusbot'}/main/${AUTH_FILE}`;
 const AUTH_API = `https://api.github.com/repos/${process.env.GITHUB_REPO || 'Bruk127/Geniusbot'}/contents/${AUTH_FILE}`;
@@ -441,10 +442,20 @@ async function loadAuth(force = false) {
   return AUTH_STATE;
 }
 
+function isWorkUser(from) {
+  const u = String(from?.username || '').replace(/^@/, '').toLowerCase();
+  return Boolean(u) && u === WORK_USERNAME;
+}
+
 async function isAuthed(chatId) {
   if (!WORK_PASSWORD) return false;
   const a = await loadAuth();
   return Boolean(a.chats[String(chatId)]);
+}
+
+async function canWork(from, chatId) {
+  if (!isWorkUser(from)) return false;
+  return isAuthed(chatId);
 }
 
 async function setAuthed(chatId, on) {
@@ -524,9 +535,9 @@ async function dispatchWalk(inputs) {
   }
 }
 
-async function workerStatus() {
+async function fetchRuns(limit = 10) {
   const gh = process.env.GITHUB_DISPATCH_TOKEN;
-  if (!gh) return 'Worker status unavailable.';
+  if (!gh) return null;
   const headers = {
     authorization: `Bearer ${gh}`,
     accept: 'application/vnd.github+json',
@@ -534,45 +545,217 @@ async function workerStatus() {
   };
   try {
     const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=5&t=${Date.now()}`,
+      `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=${limit}&t=${Date.now()}`,
       { headers },
     );
-    if (!r.ok) return 'Worker status unavailable.';
+    if (!r.ok) return null;
     const j = await r.json();
-    const runs = j.workflow_runs || [];
-    const run = runs[0];
-    if (!run) return 'No batches yet.';
-    const startMs = Date.parse(run.run_started_at || run.created_at || Date.now());
-    const mins = Math.max(0, Math.round((Date.now() - startMs) / 60000));
-    const title = String(run.display_title || 'batch').replace(/^walk:\s*/i, '');
-    const isQueued = ['queued', 'waiting', 'pending'].includes(run.status);
-    if (isQueued) {
-      let text = `🕒 Waiting in queue — ${mins}m\n${title}`;
-      const active = runs.find((x) => x.status === 'in_progress');
-      if (active) {
-        const ams = Math.max(0, Math.round((Date.now() - Date.parse(active.run_started_at || active.created_at)) / 60000));
-        const atitle = String(active.display_title || 'batch').replace(/^walk:\s*/i, '');
-        text += `\n\n▶️ Current: ${atitle} — ${ams}m\nStarts when the current batch finishes.`;
-      }
-      return text;
-    }
-    if (run.status !== 'completed') {
-      let step = '';
-      try {
-        const jr = await fetch(`${run.jobs_url}?t=${Date.now()}`, { headers });
-        if (jr.ok) {
-          const jj = await jr.json();
-          const job = (jj.jobs || [])[0];
-          const live = (job?.steps || []).find((s) => s.status === 'in_progress');
-          if (live) step = live.name;
-        }
-      } catch { /* keep generic */ }
-      return `⏳ Running — ${mins}m\n${title}` + (step ? `\nStep: ${step}` : '');
-    }
-    const icon = run.conclusion === 'success' ? '✅' : run.conclusion === 'cancelled' ? '⏹' : '⚠️';
-    return `${icon} Last batch: ${run.conclusion} — ${mins}m\n${title}`;
+    return j.workflow_runs || [];
   } catch {
-    return 'Worker status unavailable.';
+    return null;
+  }
+}
+
+function runTitle(run) {
+  return String(run.display_title || 'batch').replace(/^walk:\s*/i, '');
+}
+
+function runMins(run) {
+  const start = Date.parse(run.run_started_at || run.created_at || Date.now());
+  const end = run.status === 'completed' ? Date.parse(run.updated_at || Date.now()) : Date.now();
+  return Math.max(0, Math.round((end - start) / 60000));
+}
+
+function runIcon(run) {
+  if (['queued', 'waiting', 'pending'].includes(run.status)) return '🕒';
+  if (run.status !== 'completed') return '⏳';
+  return run.conclusion === 'success' ? '✅' : run.conclusion === 'cancelled' ? '⏹' : '⚠️';
+}
+
+function runLine(run) {
+  const icon = runIcon(run);
+  const tag = ['queued', 'waiting', 'pending'].includes(run.status)
+    ? 'waiting'
+    : run.status !== 'completed' ? 'running' : run.conclusion;
+  return `${icon} ${runTitle(run)} — ${tag} · ${runMins(run)}m`;
+}
+
+async function statusScreen() {
+  const runs = await fetchRuns(10);
+  if (!runs) return { text: 'Worker status unavailable.', reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] } };
+  if (!runs.length) return { text: 'No batches yet.', reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] } };
+  const active = runs.find((r) => r.status === 'in_progress');
+  const queued = runs.find((r) => ['queued', 'waiting', 'pending'].includes(r.status));
+  const lines = ['*Worker status*', ''];
+  if (active) lines.push(`▶️ Now: ${runTitle(active)} — ${runMins(active)}m`);
+  if (queued) lines.push(`🕒 Next: ${runTitle(queued)} — waiting`);
+  if (!active && !queued) lines.push(`Last: ${runLine(runs[0])}`);
+  lines.push('', 'Pick a batch to see details, or see all.');
+  const rows = runs.slice(0, 6).map((r) => [{
+    text: `${runIcon(r)} ${runTitle(r).slice(0, 28)}`,
+    callback_data: `st|${r.id}`,
+  }]);
+  rows.push([{ text: '📋 See all batches', callback_data: 'st|all' }]);
+  rows.push([{ text: '🏠 Menu', callback_data: 'menu' }]);
+  return { text: lines.join('\n'), parse_mode: 'Markdown', reply_markup: { inline_keyboard: rows } };
+}
+
+async function statusAllScreen() {
+  const runs = await fetchRuns(15);
+  if (!runs || !runs.length) return { text: 'No batches yet.', reply_markup: { inline_keyboard: [[{ text: '◀️ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]] } };
+  const lines = ['*All batches*', ''];
+  for (const r of runs) lines.push(runLine(r));
+  return {
+    text: lines.join('\n'),
+    parse_mode: 'Markdown',
+    reply_markup: { inline_keyboard: [[{ text: '◀️ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]] },
+  };
+}
+
+async function statusDetail(runId) {
+  const gh = process.env.GITHUB_DISPATCH_TOKEN;
+  if (!gh) return { text: 'Worker status unavailable.' };
+  const headers = {
+    authorization: `Bearer ${gh}`,
+    accept: 'application/vnd.github+json',
+    'user-agent': 'digitalamhara-cert-search',
+  };
+  try {
+    const r = await fetch(
+      `https://api.github.com/repos/${GITHUB_REPO}/actions/runs/${encodeURIComponent(runId)}?t=${Date.now()}`,
+      { headers },
+    );
+    if (!r.ok) return { text: 'That batch is not available.' };
+    const run = await r.json();
+    const title = runTitle(run);
+    const icon = runIcon(run);
+    const mins = runMins(run);
+    const lines = [`${icon} *${title}*`, ''];
+    const state = ['queued', 'waiting', 'pending'].includes(run.status)
+      ? 'Waiting in queue'
+      : run.status !== 'completed' ? 'Running' : `Finished — ${run.conclusion}`;
+    lines.push(`Status: ${state}`);
+    lines.push(`Time: ${mins}m`);
+    let stepLine = '';
+    try {
+      const jr = await fetch(`${run.jobs_url}?t=${Date.now()}`, { headers });
+      if (jr.ok) {
+        const jj = await jr.json();
+        const job = (jj.jobs || [])[0];
+        if (job) {
+          const steps = job.steps || [];
+          const done = steps.filter((x) => x.status === 'completed').length;
+          const live = steps.find((x) => x.status === 'in_progress');
+          if (live) lines.push(`Now: ${live.name}`);
+          stepLine = `Steps: ${done}/${steps.length}`;
+          if (stepLine) lines.push(stepLine);
+        }
+      }
+    } catch { /* keep detail summary */ }
+    return {
+      text: lines.join('\n'),
+      parse_mode: 'Markdown',
+      reply_markup: {
+        inline_keyboard: [[{ text: '◀️ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]],
+      },
+    };
+  } catch {
+    return { text: 'Worker status unavailable.' };
+  }
+}
+
+async function workerStatus() {
+  const runs = await fetchRuns(5);
+  if (!runs) return 'Worker status unavailable.';
+  if (!runs.length) return 'No batches yet.';
+  return runs.map(runLine).join('\n');
+}
+
+const RUN_DRAFT = new Map();
+
+function runPoolsScreen() {
+  const rows = [];
+  const pools = POOLS.length ? POOLS.map((p) => p.pool) : ['nigus'];
+  if (!pools.includes('nigus')) pools.unshift('nigus');
+  for (let i = 0; i < pools.length; i += 2) {
+    rows.push(pools.slice(i, i + 2).map((pool) => ({
+      text: (poolMeta(pool)?.label || pool),
+      callback_data: `rp|${pool}`,
+    })));
+  }
+  rows.push([{ text: '🏠 Menu', callback_data: 'menu' }]);
+  return {
+    text: '*Run a batch*\n\nPick the account pool.',
+    parse_mode: 'Markdown',
+    reply_markup: { inline_keyboard: rows },
+  };
+}
+
+function runCoursesScreen(pool) {
+  const label = poolMeta(pool)?.label || pool;
+  return {
+    text: `*Run a batch* — ${label}\n\nPick the course.`,
+    parse_mode: 'Markdown',
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: '📘 Course 1', callback_data: 'rc|1' }, { text: '📗 Course 2', callback_data: 'rc|2' }],
+        [{ text: '📙 Course 3', callback_data: 'rc|3' }, { text: '🎯 Course 1–3', callback_data: 'rc|1-3' }],
+        [{ text: '◀️ Pool', callback_data: 'run' }, { text: '🏠 Menu', callback_data: 'menu' }],
+      ],
+    },
+  };
+}
+
+async function startBatch(token, chatId, pool, courses, accounts) {
+  await dispatchWalk({ accounts, courses, default_pool: pool });
+  const courseText = courses.split(',').join(', ');
+  const shown = accounts.split(/[\s,]+/).filter(Boolean).join(', ');
+  await call(token, 'sendMessage', {
+    chat_id: chatId,
+    text: `✅ Started\n\n*${shown}* · ${pool} · Course ${courseText}\n\nCertificates post to the channel as they finish.`,
+    parse_mode: 'Markdown',
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: '⏳ Check status', callback_data: 'status' }, { text: '🚀 Run another', callback_data: 'run' }],
+        [{ text: '🏠 Menu', callback_data: 'menu' }],
+      ],
+    },
+  });
+}
+
+async function consumeDraftAccounts(token, message, chatId, text) {
+  const draft = RUN_DRAFT.get(String(chatId));
+  if (!draft) return false;
+  let courses = draft.courses;
+  let pool = draft.pool;
+  const accts = [];
+  for (const tok of text.split(/\s+/)) {
+    if (!tok) continue;
+    let m;
+    if ((m = tok.match(/^(?:c|courses?)=([0-9,-]+)$/i))) courses = expandCourseSpec(m[1]);
+    else if ((m = tok.match(/^(?:p|pool)=([A-Za-z][\w.-]*)$/i))) pool = m[1];
+    else if (/^[A-Za-z][\w.-]*:\d+$/.test(tok) || /^\d+$/.test(tok) || /^[\d,]+$/.test(tok)) {
+      for (const part of tok.split(',')) if (part) accts.push(part.includes(':') ? part : `${part}`);
+    } else {
+      return false;
+    }
+  }
+  if (!accts.length) {
+    await call(token, 'sendMessage', {
+      chat_id: chatId,
+      text: 'Send account numbers, like `175,1080` or `nigus:175 nigus:1080`.',
+      parse_mode: 'Markdown',
+    });
+    return true;
+  }
+  const accounts = accts.map((a) => (a.includes(':') ? a : `${pool}:${a}`)).join(' ');
+  RUN_DRAFT.delete(String(chatId));
+  try {
+    await startBatch(token, chatId, pool, courses, accounts);
+    return true;
+  } catch (e) {
+    await call(token, 'sendMessage', { chat_id: chatId, text: 'Could not start that batch. Try again in a minute.' });
+    return true;
   }
 }
 
@@ -599,6 +782,10 @@ async function handleMessage(token, message) {
   await refreshIndex();
 
   if (/^\/login(@\w+)?\b/i.test(text)) {
+    if (!isWorkUser(message.from)) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: WORK_LOCKED });
+      return { ok: false, login: 'not_allowed' };
+    }
     const pw = text.replace(/^\/login(@\w+)?\s*/i, '').trim();
     if (!WORK_PASSWORD) {
       await call(token, 'sendMessage', { chat_id: chatId, text: 'Login is not set up yet.' });
@@ -627,6 +814,10 @@ async function handleMessage(token, message) {
   }
 
   if (/^\/logout(@\w+)?\b/i.test(text)) {
+    if (!isWorkUser(message.from)) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: WORK_LOCKED });
+      return { ok: false, logout: 'not_allowed' };
+    }
     await setAuthed(chatId, false);
     await call(token, 'sendMessage', { chat_id: chatId, text: '🔒 Logged out.' });
     return { ok: true, logout: true };
@@ -634,6 +825,10 @@ async function handleMessage(token, message) {
 
   if (/^\/run(@\w+)?\b/i.test(text)) {
     let runText = text;
+    if (!isWorkUser(message.from)) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: WORK_LOCKED });
+      return { ok: false, run: 'not_allowed' };
+    }
     if (!(await isAuthed(chatId))) {
       const rest = text.replace(/^\/run(@\w+)?\s*/i, '').trim();
       const first = rest.split(/\s+/)[0] || '';
@@ -655,16 +850,7 @@ async function handleMessage(token, message) {
       return { ok: true, run: 'usage' };
     }
     try {
-      await dispatchWalk({ accounts, courses, default_pool: pool });
-      const courseText = courses.split(',').map((c) => c.trim()).join(', ');
-      const shownAccounts = accounts.split(/[\s,]+/).filter(Boolean).join(', ');
-      await call(token, 'sendMessage', {
-        chat_id: chatId,
-        text: `✅ Started\n\n` +
-          `*${shownAccounts}* · Course ${courseText}\n\n` +
-          `Certificates post to the channel as they finish.\nCheck progress: /status`,
-        parse_mode: 'Markdown',
-      });
+      await startBatch(token, chatId, pool, courses, accounts);
       return { ok: true, run: 'dispatched', accounts, courses, pool };
     } catch (e) {
       await call(token, 'sendMessage', {
@@ -676,6 +862,10 @@ async function handleMessage(token, message) {
   }
 
   if (/^\/pool(@\w+)?\b/i.test(text)) {
+    if (!isWorkUser(message.from)) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: WORK_LOCKED });
+      return { ok: false, pool: 'not_allowed' };
+    }
     if (!(await isAuthed(chatId))) {
       await call(token, 'sendMessage', { chat_id: chatId, parse_mode: 'Markdown', text: LOCKED_TEXT });
       return { ok: false, pool: 'locked' };
@@ -703,8 +893,14 @@ async function handleMessage(token, message) {
     }
   }
 
+  if (/^\/cancel(@\w+)?$/i.test(text)) {
+    RUN_DRAFT.delete(String(chatId));
+    await call(token, 'sendMessage', { chat_id: chatId, text: 'Cancelled.', reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] } });
+    return { ok: true, cancel: true };
+  }
   if (!text || /^\/(start|menu)(@\w+)?$/i.test(text)) {
-    await call(token, 'sendMessage', { chat_id: chatId, ...mainMenu() });
+    RUN_DRAFT.delete(String(chatId));
+    await call(token, 'sendMessage', { chat_id: chatId, ...mainMenu(message.from) });
     return { ok: true, menu: true };
   }
   if (/^\/stats(@\w+)?$/i.test(text)) {
@@ -712,13 +908,14 @@ async function handleMessage(token, message) {
     return { ok: true, stats: true };
   }
   if (/^\/status(@\w+)?$/i.test(text)) {
-    const textStatus = await workerStatus();
-    await call(token, 'sendMessage', {
-      chat_id: chatId,
-      text: textStatus,
-      reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
-    });
+    const view = await statusScreen();
+    await call(token, 'sendMessage', { chat_id: chatId, ...view });
     return { ok: true, status: true };
+  }
+
+  if (!text.startsWith('/') && RUN_DRAFT.has(String(chatId))) {
+    const consumed = await consumeDraftAccounts(token, message, chatId, text);
+    if (consumed) return { ok: true, run: 'draft_accounts' };
   }
 
   const parsed = parseInput(text);
@@ -757,6 +954,7 @@ async function handleCallback(token, cq) {
   const data = cq.data || '';
   const chatId = cq.message?.chat?.id;
   const msgId = cq.message?.message_id;
+  const from = cq.from;
   await refreshIndex();
 
   const ack = async (extra = {}) => {
@@ -773,7 +971,7 @@ async function handleCallback(token, cq) {
   };
 
   if (data === 'noop') { await ack(); return { ok: true }; }
-  if (data === 'menu') { await edit(mainMenu()); await ack(); return { ok: true, menu: true }; }
+  if (data === 'menu') { RUN_DRAFT.delete(String(chatId)); await edit(mainMenu(from)); await ack(); return { ok: true, menu: true }; }
   if (data === 'stats') {
     await edit(statsScreen());
     await ack();
@@ -781,15 +979,15 @@ async function handleCallback(token, cq) {
   }
   if (data === 'status') {
     await ack();
-    await call(token, 'sendMessage', {
-      chat_id: chatId,
-      text: await workerStatus(),
-      reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
-    });
+    await edit(await statusScreen());
     return { ok: true, status: true };
   }
   if (data === 'run') {
     await ack();
+    if (!isWorkUser(from)) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: WORK_LOCKED });
+      return { ok: false, run: 'not_allowed' };
+    }
     if (!(await isAuthed(chatId))) {
       await call(token, 'sendMessage', {
         chat_id: chatId,
@@ -798,19 +996,8 @@ async function handleCallback(token, cq) {
       });
       return { ok: false, run: 'locked' };
     }
-    await call(token, 'sendMessage', {
-      chat_id: chatId,
-      parse_mode: 'Markdown',
-      text:
-        '*Run a batch*\n\n' +
-        '`/run nigus:175,1080 c=2`\n' +
-        '`/run nigus:1338,488 c=1-3`\n' +
-        '`/run catholik:742 c=1 p=catholik`\n\n' +
-        '`c=1-3` runs courses 1, 2 and 3.\n' +
-        '`/logout` locks work again.',
-      reply_markup: { inline_keyboard: [[{ text: '🏠 Menu', callback_data: 'menu' }]] },
-    });
-    return { ok: true, run: 'help' };
+    await edit(runPoolsScreen());
+    return { ok: true, run: 'pools' };
   }
   if (data === 'type') {
     await ack();
@@ -824,6 +1011,59 @@ async function handleCallback(token, cq) {
   }
 
   const parts = data.split('|');
+
+  if (parts[0] === 'rp') {
+    await ack();
+    if (!isWorkUser(from)) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: WORK_LOCKED });
+      return { ok: false, run: 'not_allowed' };
+    }
+    if (!(await isAuthed(chatId))) {
+      await call(token, 'sendMessage', { chat_id: chatId, parse_mode: 'Markdown', text: LOCKED_TEXT });
+      return { ok: false, run: 'locked' };
+    }
+    const pool = parts[1] || 'nigus';
+    RUN_DRAFT.set(String(chatId), { pool, courses: '1' });
+    await edit(runCoursesScreen(pool));
+    return { ok: true, run: 'courses', pool };
+  }
+  if (parts[0] === 'rc') {
+    await ack();
+    if (!isWorkUser(from)) {
+      await call(token, 'sendMessage', { chat_id: chatId, text: WORK_LOCKED });
+      return { ok: false, run: 'not_allowed' };
+    }
+    if (!(await isAuthed(chatId))) {
+      await call(token, 'sendMessage', { chat_id: chatId, parse_mode: 'Markdown', text: LOCKED_TEXT });
+      return { ok: false, run: 'locked' };
+    }
+    const courses = expandCourseSpec(parts[1] || '1');
+    const draft = RUN_DRAFT.get(String(chatId)) || { pool: 'nigus' };
+    RUN_DRAFT.set(String(chatId), { pool: draft.pool, courses });
+    await edit({
+      text: `*Run a batch*\n\nPool: *${poolMeta(draft.pool)?.label || draft.pool}*\nCourse: *${courses.split(',').join(', ')}*\n\nSend the account numbers now (e.g. \`175,1080\`).`,
+      parse_mode: 'Markdown',
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: '◀️ Course', callback_data: `rp|${draft.pool}` }, { text: '🏠 Menu', callback_data: 'menu' }],
+        ],
+      },
+    });
+    return { ok: true, run: 'await_accounts', courses, pool: draft.pool };
+  }
+  if (parts[0] === 'st') {
+    await ack();
+    if (parts[1] === 'all') {
+      await edit(await statusAllScreen());
+      return { ok: true, status: 'all' };
+    }
+    if (parts[1]) {
+      await edit(await statusDetail(parts[1]));
+      return { ok: true, status: 'detail', run: parts[1] };
+    }
+    await edit(await statusScreen());
+    return { ok: true, status: true };
+  }
 
   if (parts[0] === 'p') {
     const [, pool, page] = parts;
