@@ -1,7 +1,7 @@
 {
- "count": 586,
- "last_id": 1274,
- "built_at": "2026-12-16T04:37:31",
+ "count": 587,
+ "last_id": 1276,
+ "built_at": "2026-12-16T04:39:09",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -25,6 +25,17 @@
    "code": "wa7JHdJPkH",
    "photo": 1273,
    "document": 1274
+  },
+  {
+   "number": "3",
+   "label": "Nigus",
+   "name": "KIRUBEL GETACHEW W/TSADIK",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "November 21, 2026",
+   "code": "utDyX9zFex",
+   "photo": 1275,
+   "document": 1276
   },
   {
    "number": "11",
