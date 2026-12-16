@@ -291,7 +291,7 @@ def main():
     watcher.join(timeout=10)
 
     # final sweep for anything that landed during the last tick
-    sh([sys.executable, "-u", "tg_post.py", "--only", *tokens], None)
+    post_rc = sh([sys.executable, "-u", "tg_post.py", "--only", *tokens], None)
 
     # refresh the channel index the bot reads from raw GitHub
     sh([sys.executable, "-u", "index_channel.py"], None)
@@ -300,7 +300,7 @@ def main():
                "certs/channel_scan_state.json"]
     if added:
         changed.append("config.json")
-    ok = all(rc == 0 for rc in exit_codes)
+    ok = all(rc == 0 for rc in exit_codes) and post_rc == 0
     progress.finish(ok=ok)
     if ok:
         notify(f"🏁 Batch finished — {acct_text} · Course {course_text}\nCertificates are posted to @digitalAmharacert.")

@@ -31,6 +31,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 
 import requests
@@ -239,6 +240,7 @@ def main(argv: list[str]) -> int:
     ledger = load_ledger()
     tok = None if args.dry_run else token()
     posted = 0
+    failed = 0
 
     for fname in pdfs:
         try:
@@ -268,33 +270,38 @@ def main(argv: list[str]) -> int:
         print(text)
         if args.dry_run:
             try:
-                png = os.path.join("/tmp/opencode", fname.replace(".pdf", ".png"))
+                png = os.path.join(tempfile.gettempdir(), fname.replace(".pdf", ".png"))
                 render_png(path, png, dpi=args.dpi)
                 print(f"[render] {png} {os.path.getsize(png)} bytes")
             except Exception as e:
                 print(f"[render] failed: {e!r}")
             continue
 
-        if needs_img:
-            png = os.path.join("/tmp/opencode", fname.replace(".pdf", ".png"))
-            render_png(path, png, dpi=args.dpi)
-            with open(png, "rb") as fh:
-                res = call(tok, "sendPhoto",
-                           {"chat_id": args.channel, "caption": text},
-                           {"photo": (os.path.basename(png), fh, "image/png")})
-            done["photo"] = res["message_id"]
-            print(f"[photo] msg {res['message_id']} -> {args.channel}", flush=True)
-            time.sleep(2)
+        try:
+            if needs_img:
+                png = os.path.join(tempfile.gettempdir(), fname.replace(".pdf", ".png"))
+                render_png(path, png, dpi=args.dpi)
+                with open(png, "rb") as fh:
+                    res = call(tok, "sendPhoto",
+                               {"chat_id": args.channel, "caption": text},
+                               {"photo": (os.path.basename(png), fh, "image/png")})
+                done["photo"] = res["message_id"]
+                print(f"[photo] msg {res['message_id']} -> {args.channel}", flush=True)
+                time.sleep(2)
 
-        if needs_doc:
-            with open(path, "rb") as fh:
-                res = call(tok, "sendDocument",
-                           {"chat_id": args.channel, "caption": text,
-                            "disable_content_type_detection": "false"},
-                           {"document": (fname, fh, "application/pdf")})
-            done["document"] = res["message_id"]
-            print(f"[doc]   msg {res['message_id']} -> {args.channel}", flush=True)
-            time.sleep(2)
+            if needs_doc:
+                with open(path, "rb") as fh:
+                    res = call(tok, "sendDocument",
+                               {"chat_id": args.channel, "caption": text,
+                                "disable_content_type_detection": "false"},
+                               {"document": (fname, fh, "application/pdf")})
+                done["document"] = res["message_id"]
+                print(f"[doc]   msg {res['message_id']} -> {args.channel}", flush=True)
+                time.sleep(2)
+        except (Exception, SystemExit) as e:
+            print(f"[post] {fname} failed: {e}", file=sys.stderr, flush=True)
+            failed += 1
+            continue
 
         done["at"] = int(time.time())
         done["name"] = cert["name"]
@@ -305,6 +312,9 @@ def main(argv: list[str]) -> int:
 
     if not args.dry_run:
         print(f"[done] {posted} accounts posted, {len(ledger)} in ledger")
+    if failed:
+        print(f"[done] {failed} failed", file=sys.stderr)
+        return 1
     return 0
 
 
