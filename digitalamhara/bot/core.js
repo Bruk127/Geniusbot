@@ -512,16 +512,46 @@ function expandCourseSpec(spec) {
 
 const GITHUB_REPO = process.env.GITHUB_REPO || 'Bruk127/Geniusbot';
 const WORKFLOW = 'walk.yml';
+// Second runner lane (own repo + own token) so two batches can run for real
+// in parallel instead of queueing on one lane.
+const GITHUB_REPO_2 = process.env.GITHUB_REPO_2 || '';
+const GITHUB_TOKEN_2 = process.env.GITHUB_DISPATCH_TOKEN_2 || '';
+const LANES = [
+  { repo: GITHUB_REPO, token: process.env.GITHUB_DISPATCH_TOKEN },
+  ...(GITHUB_REPO_2 && GITHUB_TOKEN_2 ? [{ repo: GITHUB_REPO_2, token: GITHUB_TOKEN_2 }] : []),
+];
+
+async function laneRuns(lane, limit = 15) {
+  try {
+    const r = await fetch(
+      `https://api.github.com/repos/${lane.repo}/actions/workflows/${WORKFLOW}/runs?per_page=${limit}&t=${Date.now()}`,
+      { headers: { authorization: `Bearer ${lane.token}`, accept: 'application/vnd.github+json', 'user-agent': 'digitalamhara-cert-search' } },
+    );
+    if (!r.ok) return [];
+    const j = await r.json();
+    return j.workflow_runs || [];
+  } catch { return []; }
+}
+
+async function pickLane() {
+  if (LANES.length === 1) return LANES[0];
+  const scored = await Promise.all(LANES.map(async (lane) => {
+    const runs = await laneRuns(lane);
+    const busy = runs.filter((r) => r.status === 'in_progress' || ['queued', 'waiting', 'pending'].includes(r.status)).length;
+    return { lane, busy };
+  }));
+  scored.sort((a, b) => a.busy - b.busy);
+  return scored[0].lane;
+}
 
 async function dispatchWalk(inputs) {
-  const gh = process.env.GITHUB_DISPATCH_TOKEN;
-  if (!gh) throw new Error('GITHUB_DISPATCH_TOKEN not configured');
+  const lane = await pickLane();
   const res = await fetch(
-    `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}/dispatches`,
+    `https://api.github.com/repos/${lane.repo}/actions/workflows/${WORKFLOW}/dispatches`,
     {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${gh}`,
+        authorization: `Bearer ${lane.token}`,
         accept: 'application/vnd.github+json',
         'content-type': 'application/json',
         'user-agent': 'digitalamhara-cert-search',
@@ -536,47 +566,38 @@ async function dispatchWalk(inputs) {
 }
 
 async function fetchRuns(limit = 10) {
-  const gh = process.env.GITHUB_DISPATCH_TOKEN;
-  if (!gh) return null;
-  const headers = {
-    authorization: `Bearer ${gh}`,
-    accept: 'application/vnd.github+json',
-    'user-agent': 'digitalamhara-cert-search',
-  };
-  try {
-    const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=${limit}&t=${Date.now()}`,
-      { headers },
-    );
-    if (!r.ok) return null;
-    const j = await r.json();
-    return j.workflow_runs || [];
-  } catch {
-    return null;
-  }
+  const lists = await Promise.all(LANES.map((lane) => laneRuns(lane, limit)));
+  if (lists.every((l) => !l.length) && !process.env.GITHUB_DISPATCH_TOKEN) return null;
+  const merged = lists.flat().sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  return merged;
 }
 
 async function cancelRun(runId) {
-  const gh = process.env.GITHUB_DISPATCH_TOKEN;
-  if (!gh) return { ok: false, error: 'unavailable' };
-  try {
-    const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/actions/runs/${encodeURIComponent(runId)}/cancel`,
-      {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${gh}`,
-          accept: 'application/vnd.github+json',
-          'user-agent': 'digitalamhara-cert-search',
+  for (const lane of LANES) {
+    if (!lane.token) continue;
+    try {
+      const r = await fetch(
+        `https://api.github.com/repos/${lane.repo}/actions/runs/${encodeURIComponent(runId)}/cancel`,
+        {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${lane.token}`,
+            accept: 'application/vnd.github+json',
+            'user-agent': 'digitalamhara-cert-search',
+          },
         },
-      },
-    );
-    if (r.status === 202 || r.ok) return { ok: true };
-    const t = await r.text().catch(() => '');
-    return { ok: false, error: t.slice(0, 120) };
-  } catch (e) {
-    return { ok: false, error: String(e.message).slice(0, 120) };
+      );
+      if (r.status === 202 || r.ok) return { ok: true };
+      if (r.status !== 404 && r.status !== 403) {
+        const t = await r.text().catch(() => '');
+        return { ok: false, error: t.slice(0, 120) };
+      }
+      // 404/403: run lives on the other lane — keep trying
+    } catch (e) {
+      // network hiccup on this lane — try the next
+    }
   }
+  return { ok: false, error: 'run not found on any lane' };
 }
 
 function runTitle(run) {
@@ -636,20 +657,25 @@ async function statusAllScreen() {
 }
 
 async function statusDetail(runId) {
-  const gh = process.env.GITHUB_DISPATCH_TOKEN;
-  if (!gh) return { text: 'Worker status unavailable.' };
-  const headers = {
-    authorization: `Bearer ${gh}`,
-    accept: 'application/vnd.github+json',
-    'user-agent': 'digitalamhara-cert-search',
-  };
-  try {
-    const r = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/actions/runs/${encodeURIComponent(runId)}?t=${Date.now()}`,
-      { headers },
-    );
-    if (!r.ok) return { text: 'That batch is not available.' };
-    const run = await r.json();
+  for (const lane of LANES) {
+    if (!lane.token) continue;
+    try {
+      const r = await fetch(
+        `https://api.github.com/repos/${lane.repo}/actions/runs/${encodeURIComponent(runId)}?t=${Date.now()}`,
+        { headers: { authorization: `Bearer ${lane.token}`, accept: 'application/vnd.github+json', 'user-agent': 'digitalamhara-cert-search' } },
+      );
+      if (r.ok) {
+        const run = await r.json();
+        run._laneToken = lane.token;
+        return statusDetailBody(run);
+      }
+    } catch { /* try next lane */ }
+  }
+  return { text: 'That batch is not available.' };
+}
+
+async function statusDetailBody(run) {
+  {
     const title = runTitle(run);
     const icon = runIcon(run);
     const mins = runMins(run);
@@ -661,7 +687,7 @@ async function statusDetail(runId) {
     lines.push(`Time: ${mins}m`);
     let stepLine = '';
     try {
-      const jr = await fetch(`${run.jobs_url}?t=${Date.now()}`, { headers });
+      const jr = await fetch(`${run.jobs_url}?t=${Date.now()}`, { headers: { authorization: `Bearer ${run._laneToken}`, accept: 'application/vnd.github+json', 'user-agent': 'digitalamhara-cert-search' } });
       if (jr.ok) {
         const jj = await jr.json();
         const job = (jj.jobs || [])[0];
@@ -684,8 +710,6 @@ async function statusDetail(runId) {
       parse_mode: 'Markdown',
       reply_markup: { inline_keyboard: rows },
     };
-  } catch {
-    return { text: 'Worker status unavailable.', reply_markup: { inline_keyboard: [[{ text: '◀️ Status', callback_data: 'status' }, { text: '🏠 Menu', callback_data: 'menu' }]] } };
   }
 }
 
