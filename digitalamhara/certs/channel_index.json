@@ -1,7 +1,7 @@
 {
- "count": 585,
- "last_id": 1272,
- "built_at": "2026-12-16T04:21:24",
+ "count": 586,
+ "last_id": 1274,
+ "built_at": "2026-12-16T04:37:31",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -14,6 +14,17 @@
    "code": "BAHCpGzHfS",
    "photo": 1271,
    "document": 1272
+  },
+  {
+   "number": "2",
+   "label": "Nigus",
+   "name": "JEMAL CHANE MOHAMMED",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "November 19, 2026",
+   "code": "wa7JHdJPkH",
+   "photo": 1273,
+   "document": 1274
   },
   {
    "number": "11",
