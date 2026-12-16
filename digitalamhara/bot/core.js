@@ -732,12 +732,23 @@ function runCoursesScreen(pool) {
 }
 
 async function startBatch(token, chatId, pool, courses, accounts) {
+  // Queue awareness: one batch runs at a time, the rest line up behind it.
+  const runs = await fetchRuns(15);
+  const running = (runs || []).filter((r) => r.status === 'in_progress').length;
+  const queued = (runs || []).filter((r) => ['queued', 'waiting', 'pending'].includes(r.status)).length;
+  const lane = running ? queued + 2 : queued + 1; // this batch's position
   await dispatchWalk({ accounts, courses, default_pool: pool });
   const courseText = courses.split(',').join(', ');
   const shown = accounts.split(/[\s,]+/).filter(Boolean).join(', ');
+  let queueNote = '\nCertificates post to the channel as they finish.';
+  if (lane >= 3) {
+    queueNote = `\n⚠️ ${lane - 1} batches are already ahead — this one starts after all of them.\nLarge queues run slow. Send fewer batches at once or run them locally.`;
+  } else if (lane === 2) {
+    queueNote = '\n🕒 1 batch is running — this one starts right after it.';
+  }
   await call(token, 'sendMessage', {
     chat_id: chatId,
-    text: `✅ Started\n\n*${shown}* · ${pool} · Course ${courseText}\n\nCertificates post to the channel as they finish.`,
+    text: `✅ Started\n\n*${shown}* · ${pool} · Course ${courseText}${queueNote}`,
     parse_mode: 'Markdown',
     reply_markup: {
       inline_keyboard: [
