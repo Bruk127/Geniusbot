@@ -3,7 +3,8 @@
 # then remove plaintext working files before git commit.
 set -euo pipefail
 cd "$(dirname "$0")"
-: "${VAULT_KEY:?VAULT_KEY is not set}"
+VAULT_KEY="${VAULT_KEY:-$(cat "$(dirname "$0")/.vault_key" 2>/dev/null)}"
+: "${VAULT_KEY:?VAULT_KEY is not set and no .vault_key file}"
 
 FILES=(
   accounts.py
