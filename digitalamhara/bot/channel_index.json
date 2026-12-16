@@ -1,7 +1,7 @@
 {
- "count": 607,
- "last_id": 1317,
- "built_at": "2026-12-16T19:05:24",
+ "count": 611,
+ "last_id": 1325,
+ "built_at": "2026-12-16T19:09:16",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -597,6 +597,17 @@
    "code": "XzYGD3PjUt",
    "photo": 416,
    "document": 417
+  },
+  {
+   "number": "169",
+   "label": "Nigus",
+   "name": "Mubarek Mohammed faris",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 16, 2026",
+   "code": "8O1WgVR5Dj",
+   "photo": 1320,
+   "document": 1321
   },
   {
    "number": "173",
@@ -2766,6 +2777,17 @@
    "document": 34
   },
   {
+   "number": "808",
+   "label": "Nigus",
+   "name": "Ahlam Ahmed ousman",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 16, 2026",
+   "code": "7w4GGvVmmf",
+   "photo": 1324,
+   "document": 1325
+  },
+  {
    "number": "809",
    "label": "Nigus",
    "name": "Ahlam Tesfaye Eshetu",
@@ -3017,6 +3039,17 @@
    "code": "focK9ZeyQf",
    "photo": 855,
    "document": 856
+  },
+  {
+   "number": "888",
+   "label": "Catholik",
+   "name": "Eliab Abreham Kebede",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 16, 2026",
+   "code": "R0ANnC6ymK",
+   "photo": 1322,
+   "document": 1323
   },
   {
    "number": "896",
@@ -3930,6 +3963,17 @@
    "code": "aHu5huIMNx",
    "photo": 117,
    "document": 118
+  },
+  {
+   "number": "1379",
+   "label": "Nigus",
+   "name": "Fuad Molla gochaw",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 16, 2026",
+   "code": "jRLyRXU2G9",
+   "photo": 1318,
+   "document": 1319
   },
   {
    "number": "1380",

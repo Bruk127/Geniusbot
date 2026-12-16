@@ -53,3 +53,4 @@ vercel.json
 !certs/channel_index.json
 !certs/channel_scan_state.json
 !bot/channel_index.json
+.uid_cache.json
