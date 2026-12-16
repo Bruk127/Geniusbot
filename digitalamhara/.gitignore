@@ -4,6 +4,7 @@ cert_page.html
 cert_try.bin
 bg.png
 .tg_token
+.vault_key
 certs/*.pdf
 run-*.log
 bot/manifest.json
