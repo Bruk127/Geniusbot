@@ -1,7 +1,7 @@
 {
- "count": 655,
- "last_id": 1422,
- "built_at": "2026-12-17T18:56:47",
+ "count": 656,
+ "last_id": 1426,
+ "built_at": "2026-12-17T19:05:15",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -476,6 +476,17 @@
    "code": "qsN3lDfIcW",
    "photo": 392,
    "document": 393
+  },
+  {
+   "number": "138",
+   "label": "Nigus",
+   "name": "Eman Abdela hassen",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "9KQkVCQZjj",
+   "photo": 1423,
+   "document": 1424
   },
   {
    "number": "139",
