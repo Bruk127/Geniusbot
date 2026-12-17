@@ -1,7 +1,7 @@
 {
- "count": 618,
- "last_id": 1339,
- "built_at": "2026-12-17T14:09:56",
+ "count": 619,
+ "last_id": 1348,
+ "built_at": "2026-12-17T14:29:34",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -6075,6 +6075,17 @@
    "code": "gD6HFD3hM7",
    "photo": 97,
    "document": 98
+  },
+  {
+   "number": "257",
+   "label": "Nigus",
+   "name": "Eman KASSAW DEMISSIE",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "Il8BIx1KBa",
+   "photo": 1347,
+   "document": 1348
   },
   {
    "number": "259",
