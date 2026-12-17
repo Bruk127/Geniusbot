@@ -1,7 +1,7 @@
 {
- "count": 611,
- "last_id": 1325,
- "built_at": "2026-12-16T19:09:16",
+ "count": 618,
+ "last_id": 1339,
+ "built_at": "2026-12-17T14:09:56",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -1776,6 +1776,17 @@
    "document": 1058
   },
   {
+   "number": "625",
+   "label": "Catholik",
+   "name": "Eyosiyas Tadesse Tegegne",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 16, 2026",
+   "code": "jPZp6uc84P",
+   "photo": 1326,
+   "document": 1327
+  },
+  {
    "number": "627",
    "label": "Catholik",
    "name": "Fiameta Yimer Ali",
@@ -3305,6 +3316,28 @@
    "document": 156
   },
   {
+   "number": "981",
+   "label": "Nigus",
+   "name": "Alazar Getachew kebede",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 9, 2026",
+   "code": "BHngltK9RA",
+   "photo": 1330,
+   "document": 1331
+  },
+  {
+   "number": "982",
+   "label": "Nigus",
+   "name": "Aman Kedir hassen",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "juFXqkQumg",
+   "photo": 1338,
+   "document": 1339
+  },
+  {
    "number": "985",
    "label": "Nigus",
    "name": "Amar Mohammed Ali",
@@ -3347,6 +3380,17 @@
    "code": "h84GMFSFvO",
    "photo": 228,
    "document": 229
+  },
+  {
+   "number": "1022",
+   "label": "Nigus",
+   "name": "Redwan Nuru hussen",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "nYoaiCGMZC",
+   "photo": 1328,
+   "document": 1329
   },
   {
    "number": "1023",
@@ -5131,6 +5175,17 @@
    "document": 80
   },
   {
+   "number": "257",
+   "label": "Nigus",
+   "name": "Eman KASSAW DEMISSIE",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "fdDu15l49k",
+   "photo": 1332,
+   "document": 1333
+  },
+  {
    "number": "259",
    "label": "Nigus",
    "name": "Eman MEKONNEN YIMER",
@@ -5305,6 +5360,17 @@
    "code": "bKY6Wb3kZJ",
    "photo": 917,
    "document": 918
+  },
+  {
+   "number": "701",
+   "label": "Nigus",
+   "name": "Adonawit Seid Yesuf",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "duYazNJtKa",
+   "photo": 1334,
+   "document": 1335
   },
   {
    "number": "713",
@@ -6207,6 +6273,17 @@
    "code": "gUGZRvoF9z",
    "photo": 919,
    "document": 920
+  },
+  {
+   "number": "701",
+   "label": "Nigus",
+   "name": "Adonawit Seid Yesuf",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "m4JShxFY2r",
+   "photo": 1336,
+   "document": 1337
   },
   {
    "number": "713",
