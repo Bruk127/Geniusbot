@@ -1,7 +1,7 @@
 {
- "count": 656,
- "last_id": 1428,
- "built_at": "2026-12-17T19:15:38",
+ "count": 664,
+ "last_id": 1456,
+ "built_at": "2026-12-17T19:27:14",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -619,6 +619,17 @@
    "code": "Y7eb2WspOe",
    "photo": 534,
    "document": 535
+  },
+  {
+   "number": "165",
+   "label": "Nigus",
+   "name": "Mesfin Shiferaw worku",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 13, 2026",
+   "code": "p6D8xTmR7W",
+   "photo": 1434,
+   "document": 1440
   },
   {
    "number": "167",
@@ -4669,6 +4680,17 @@
    "document": 58
   },
   {
+   "number": "1473",
+   "label": "Nigus",
+   "name": "Selhadin Ashebir Ali",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "UJ51gq9qWL",
+   "photo": 1436,
+   "document": 1438
+  },
+  {
    "number": "1475",
    "label": "Nigus",
    "name": "Sintayehu Yimer mohammed",
@@ -5439,6 +5461,17 @@
    "document": 727
   },
   {
+   "number": "138",
+   "label": "Nigus",
+   "name": "Eman Abdela hassen",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "MnM1iiecI9",
+   "photo": 1429,
+   "document": 1430
+  },
+  {
    "number": "157",
    "label": "Nigus",
    "name": "Hussen Ali mohammed",
@@ -5459,6 +5492,28 @@
    "code": "q9FEpFtd0P",
    "photo": 592,
    "document": 593
+  },
+  {
+   "number": "165",
+   "label": "Nigus",
+   "name": "Mesfin Shiferaw worku",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "8E0tkIT8t6",
+   "photo": 1431,
+   "document": 1432
+  },
+  {
+   "number": "168",
+   "label": "Nigus",
+   "name": "Misra Ali muhammed",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "SgTByU2rOB",
+   "photo": 1433,
+   "document": 1435
   },
   {
    "number": "175",
@@ -6352,6 +6407,17 @@
    "document": 739
   },
   {
+   "number": "138",
+   "label": "Nigus",
+   "name": "Eman Abdela hassen",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "vcdJtNaMSW",
+   "photo": 1451,
+   "document": 1452
+  },
+  {
    "number": "157",
    "label": "Nigus",
    "name": "Hussen Ali mohammed",
@@ -6372,6 +6438,28 @@
    "code": "LFCdzw8P1J",
    "photo": 656,
    "document": 657
+  },
+  {
+   "number": "165",
+   "label": "Nigus",
+   "name": "Mesfin Shiferaw worku",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "A3hoA9h1y5",
+   "photo": 1441,
+   "document": 1442
+  },
+  {
+   "number": "168",
+   "label": "Nigus",
+   "name": "Misra Ali muhammed",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "dfpaT7rJ5y",
+   "photo": 1455,
+   "document": 1456
   },
   {
    "number": "175",
