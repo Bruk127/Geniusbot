@@ -1,7 +1,7 @@
 {
- "count": 650,
- "last_id": 1412,
- "built_at": "2026-12-17T18:03:39",
+ "count": 655,
+ "last_id": 1422,
+ "built_at": "2026-12-17T18:56:47",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -60,6 +60,17 @@
    "document": 1094
   },
   {
+   "number": "24",
+   "label": "Merkez",
+   "name": "Hanan Mohammed",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "Pxxo3qo7yU",
+   "photo": 1413,
+   "document": 1414
+  },
+  {
    "number": "30",
    "label": "Merkez",
    "name": "Jawahir Kedir",
@@ -113,6 +124,17 @@
    "code": "Z9FPn7siiC",
    "photo": 1041,
    "document": 1042
+  },
+  {
+   "number": "54",
+   "label": "Merkez",
+   "name": "Selwa Zeynu",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "78GkeNuElS",
+   "photo": 1415,
+   "document": 1416
   },
   {
    "number": "61",
@@ -3745,6 +3767,17 @@
    "document": 1356
   },
   {
+   "number": "1175",
+   "label": "Makalwold",
+   "name": "SAMIYA ALI",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "BuANPI896g",
+   "photo": 1417,
+   "document": 1418
+  },
+  {
    "number": "1203",
    "label": "Nigus",
    "name": "Mikias Shimelis Tazeze",
@@ -4032,6 +4065,17 @@
   },
   {
    "number": "1293",
+   "label": "Makalwold",
+   "name": "SELOME SHIMELS",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "PIVPfOrudj",
+   "photo": 1419,
+   "document": 1420
+  },
+  {
+   "number": "1293",
    "label": "Nigus",
    "name": "Abiy Molla Agegnehu",
    "course": 1,
@@ -4084,6 +4128,17 @@
    "code": "dq2Zdsn2gr",
    "photo": 1365,
    "document": 1366
+  },
+  {
+   "number": "1318",
+   "label": "Makalwold",
+   "name": "HAWLET MOHAMMED",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 17, 2026",
+   "code": "ySAOosxFRR",
+   "photo": 1421,
+   "document": 1422
   },
   {
    "number": "1318",
