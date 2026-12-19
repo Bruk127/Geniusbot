@@ -1,7 +1,7 @@
 {
- "count": 690,
- "last_id": 1512,
- "built_at": "2026-12-19T03:54:15",
+ "count": 691,
+ "last_id": 1518,
+ "built_at": "2026-12-19T04:55:22",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -3259,6 +3259,17 @@
    "code": "R0ANnC6ymK",
    "photo": 1322,
    "document": 1323
+  },
+  {
+   "number": "896",
+   "label": "Makalwold",
+   "name": "YOFTAHE MILLION",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 1, 2026",
+   "code": "vfw7SG7tFg",
+   "photo": 1517,
+   "document": 1518
   },
   {
    "number": "896",
