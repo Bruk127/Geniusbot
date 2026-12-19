@@ -1,7 +1,7 @@
 {
- "count": 717,
- "last_id": 1574,
- "built_at": "2026-12-19T18:01:54",
+ "count": 720,
+ "last_id": 1580,
+ "built_at": "2026-12-19T18:26:00",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -102,6 +102,17 @@
    "code": "TYG9Kb3CTw",
    "photo": 1153,
    "document": 1154
+  },
+  {
+   "number": "45",
+   "label": "Catholik",
+   "name": "Esmael Endris Esmael",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "7iWCrUI3ck",
+   "photo": 1579,
+   "document": 1580
   },
   {
    "number": "48",
@@ -6232,6 +6243,17 @@
   },
   {
    "number": "896",
+   "label": "Catholik",
+   "name": "Hafsua Endris Esmail",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "113OsAg8Yw",
+   "photo": 1575,
+   "document": 1576
+  },
+  {
+   "number": "896",
    "label": "Makalwold",
    "name": "YOFTAHE MILLION",
    "course": 2,
@@ -7318,6 +7340,17 @@
    "code": "CzHjdCmPpw",
    "photo": 642,
    "document": 643
+  },
+  {
+   "number": "896",
+   "label": "Catholik",
+   "name": "Hafsua Endris Esmail",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "cH6tFtB4UE",
+   "photo": 1577,
+   "document": 1578
   },
   {
    "number": "896",
