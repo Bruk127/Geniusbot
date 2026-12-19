@@ -1,7 +1,7 @@
 {
- "count": 713,
- "last_id": 1566,
- "built_at": "2026-12-19T14:15:13",
+ "count": 717,
+ "last_id": 1574,
+ "built_at": "2026-12-19T18:01:54",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -3328,6 +3328,17 @@
   },
   {
    "number": "896",
+   "label": "Catholik",
+   "name": "Hafsua Endris Esmail",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 6, 2026",
+   "code": "gBMLYLOwRC",
+   "photo": 1571,
+   "document": 1572
+  },
+  {
+   "number": "896",
    "label": "Makalwold",
    "name": "YOFTAHE MILLION",
    "course": 1,
@@ -3897,6 +3908,17 @@
    "code": "SxqX3DcRKg",
    "photo": 901,
    "document": 902
+  },
+  {
+   "number": "1121",
+   "label": "Kombolcha",
+   "name": "SAMERAWIT AMEDE",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "4dzKB26ecO",
+   "photo": 1573,
+   "document": 1574
   },
   {
    "number": "1122",
@@ -6462,6 +6484,17 @@
    "document": 725
   },
   {
+   "number": "1121",
+   "label": "Kombolcha",
+   "name": "SAMERAWIT AMEDE",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "Atz8YmwFtr",
+   "photo": 1567,
+   "document": 1568
+  },
+  {
    "number": "1221",
    "label": "Makalwold",
    "name": "ABEL TESHOME",
@@ -7538,6 +7571,17 @@
    "code": "OzD8r1erKw",
    "photo": 612,
    "document": 613
+  },
+  {
+   "number": "1121",
+   "label": "Kombolcha",
+   "name": "SAMERAWIT AMEDE",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "mdLN2TkVu5",
+   "photo": 1569,
+   "document": 1570
   },
   {
    "number": "1221",
