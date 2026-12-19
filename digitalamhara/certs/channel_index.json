@@ -1,7 +1,7 @@
 {
- "count": 703,
- "last_id": 1544,
- "built_at": "2026-12-19T09:22:31",
+ "count": 713,
+ "last_id": 1566,
+ "built_at": "2026-12-19T14:15:13",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -1127,6 +1127,17 @@
    "document": 695
   },
   {
+   "number": "301",
+   "label": "Nigus",
+   "name": "Sualih Melaku Alemu",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "EGKvlYsMcq",
+   "photo": 1565,
+   "document": 1566
+  },
+  {
    "number": "309",
    "label": "Nigus",
    "name": "Amanuel Oumer Hassen",
@@ -1378,6 +1389,17 @@
    "code": "zjYk42nxTC",
    "photo": 234,
    "document": 235
+  },
+  {
+   "number": "431",
+   "label": "Catholik",
+   "name": "Darik Mesfin Sitotaw",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "ysDZcG8DrH",
+   "photo": 1551,
+   "document": 1552
   },
   {
    "number": "446",
@@ -2360,6 +2382,17 @@
   },
   {
    "number": "701",
+   "label": "Catholik",
+   "name": "Liyana Habtamu Abebe",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "DaE9ls2Bnz",
+   "photo": 1549,
+   "document": 1550
+  },
+  {
+   "number": "701",
    "label": "Nigus",
    "name": "Adonawit Seid Yesuf",
    "course": 1,
@@ -2511,6 +2544,17 @@
    "code": "dVLr5ebPYJ",
    "photo": 488,
    "document": 489
+  },
+  {
+   "number": "724",
+   "label": "Catholik",
+   "name": "Sofoniyas Yemane Fentaw",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "1URk17AX1w",
+   "photo": 1555,
+   "document": 1556
   },
   {
    "number": "724",
@@ -2852,6 +2896,17 @@
    "code": "2IKF3tGDfb",
    "photo": 1077,
    "document": 1078
+  },
+  {
+   "number": "783",
+   "label": "Catholik",
+   "name": "Soliyana Kebede Teshome",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "A4FtNOMt2N",
+   "photo": 1553,
+   "document": 1554
   },
   {
    "number": "785",
@@ -4328,6 +4383,17 @@
    "document": 114
   },
   {
+   "number": "1356",
+   "label": "Nigus",
+   "name": "Abubeker Mohammed hussen",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "hnB7Q5Ehol",
+   "photo": 1559,
+   "document": 1560
+  },
+  {
    "number": "1357",
    "label": "Nigus",
    "name": "Ahesinet Seid Assefa",
@@ -4614,6 +4680,17 @@
    "document": 1262
   },
   {
+   "number": "1431",
+   "label": "Nigus",
+   "name": "Aymen Awol dawed",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "B16MxBLRrd",
+   "photo": 1563,
+   "document": 1564
+  },
+  {
    "number": "1436",
    "label": "Nigus",
    "name": "Birhan Zegeye nigatu",
@@ -4832,6 +4909,17 @@
    "code": "yEFKFVIbML",
    "photo": 63,
    "document": 64
+  },
+  {
+   "number": "1482",
+   "label": "Nigus",
+   "name": "Zumra Mohammed Awol",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "YmDvUzQ6Gm",
+   "photo": 1557,
+   "document": 1558
   },
   {
    "number": "1484",
@@ -5547,6 +5635,28 @@
    "code": "onkueIxWru",
    "photo": 1207,
    "document": 1208
+  },
+  {
+   "number": "1757",
+   "label": "Nigus",
+   "name": "Gelila Asaye getahun",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "nlPj6V53H3",
+   "photo": 1547,
+   "document": 1548
+  },
+  {
+   "number": "1774",
+   "label": "Nigus",
+   "name": "Mubarek Mohammed Aragaw",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "r7ia7RtTbk",
+   "photo": 1561,
+   "document": 1562
   },
   {
    "number": "1777",
