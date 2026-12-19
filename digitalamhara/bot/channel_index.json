@@ -1,7 +1,7 @@
 {
- "count": 702,
- "last_id": 1542,
- "built_at": "2026-12-19T09:17:55",
+ "count": 703,
+ "last_id": 1544,
+ "built_at": "2026-12-19T09:22:31",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -7450,6 +7450,17 @@
    "code": "N2DOrdvWpW",
    "photo": 801,
    "document": 802
+  },
+  {
+   "number": "1236",
+   "label": "Makalwold",
+   "name": "HAILU BERHE",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "NO4bbC8MCc",
+   "photo": 1543,
+   "document": 1544
   },
   {
    "number": "1237",
