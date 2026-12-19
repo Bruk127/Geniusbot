@@ -1,7 +1,7 @@
 {
- "count": 699,
- "last_id": 1534,
- "built_at": "2026-12-19T08:36:08",
+ "count": 702,
+ "last_id": 1542,
+ "built_at": "2026-12-19T09:17:55",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -6374,6 +6374,28 @@
    "document": 800
   },
   {
+   "number": "1236",
+   "label": "Makalwold",
+   "name": "HAILU BERHE",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "sWMF1UQNGQ",
+   "photo": 1537,
+   "document": 1538
+  },
+  {
+   "number": "1237",
+   "label": "Makalwold",
+   "name": "HANAN SEID",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "slHhaqgqlG",
+   "photo": 1539,
+   "document": 1540
+  },
+  {
    "number": "1243",
    "label": "Makalwold",
    "name": "MIRJANA YIMAM",
@@ -7428,6 +7450,17 @@
    "code": "N2DOrdvWpW",
    "photo": 801,
    "document": 802
+  },
+  {
+   "number": "1237",
+   "label": "Makalwold",
+   "name": "HANAN SEID",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "l4xyLEJDtb",
+   "photo": 1541,
+   "document": 1542
   },
   {
    "number": "1243",
