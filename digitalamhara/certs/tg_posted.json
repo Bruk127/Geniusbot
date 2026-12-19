@@ -685,6 +685,13 @@
   "name": "MIRJANA YIMAM",
   "photo": 979
  },
+ "course1_certificate_makalwold1247.pdf": {
+  "at": 1797669268,
+  "code": "moC5kB0RFr",
+  "document": 1520,
+  "name": "NIGIST GEDAMU",
+  "photo": 1519
+ },
  "course1_certificate_makalwold1251.pdf": {
   "at": 1797237041,
   "code": "dwfT2fRT3U",
@@ -726,6 +733,13 @@
   "document": 1008,
   "name": "HABIB SEID",
   "photo": 1007
+ },
+ "course1_certificate_makalwold632.pdf": {
+  "at": 1797669276,
+  "code": "n1g9zFGHj5",
+  "document": 1522,
+  "name": "YORDANOS MESFIN",
+  "photo": 1521
  },
  "course1_certificate_makalwold896.pdf": {
   "at": 1797655596,
@@ -1364,6 +1378,13 @@
   "name": "MIRJANA YIMAM",
   "photo": 983
  },
+ "course2_certificate_makalwold1247.pdf": {
+  "at": 1797669284,
+  "code": "8ozzGMA7mf",
+  "document": 1524,
+  "name": "NIGIST GEDAMU",
+  "photo": 1523
+ },
  "course2_certificate_makalwold1251.pdf": {
   "at": 1797237058,
   "code": "ATMNpsaHbo",
@@ -1371,12 +1392,26 @@
   "name": "SELAMAWIT LIBEN",
   "photo": 1001
  },
+ "course2_certificate_makalwold1293.pdf": {
+  "at": 1797669292,
+  "code": "VGby3pi8sT",
+  "document": 1526,
+  "name": "SELOME SHIMELS",
+  "photo": 1525
+ },
  "course2_certificate_makalwold1310.pdf": {
   "at": 1797169037,
   "code": "vq3Co4sTnz",
   "document": 986,
   "name": "EDLAWIT BELETE",
   "photo": 985
+ },
+ "course2_certificate_makalwold896.pdf": {
+  "at": 1797669301,
+  "code": "xf4MdyLK9n",
+  "document": 1528,
+  "name": "YOFTAHE MILLION",
+  "photo": 1527
  },
  "course2_certificate_nigus_micheal1080.pdf": {
   "at": 1797355342,
@@ -1518,6 +1553,13 @@
   "name": "MIRJANA YIMAM",
   "photo": 987
  },
+ "course3_certificate_makalwold1247.pdf": {
+  "at": 1797669309,
+  "code": "kwYHq7h6vX",
+  "document": 1530,
+  "name": "NIGIST GEDAMU",
+  "photo": 1529
+ },
  "course3_certificate_makalwold1251.pdf": {
   "at": 1797237067,
   "code": "cFP7M83X3r",
@@ -1525,12 +1567,26 @@
   "name": "SELAMAWIT LIBEN",
   "photo": 1003
  },
+ "course3_certificate_makalwold1293.pdf": {
+  "at": 1797669317,
+  "code": "DjgoXcnY7u",
+  "document": 1532,
+  "name": "SELOME SHIMELS",
+  "photo": 1531
+ },
  "course3_certificate_makalwold1310.pdf": {
   "at": 1797169052,
   "code": "dIGBBGpJ6R",
   "document": 990,
   "name": "EDLAWIT BELETE",
   "photo": 989
+ },
+ "course3_certificate_makalwold896.pdf": {
+  "at": 1797669324,
+  "code": "ngFrZIjbAV",
+  "document": 1534,
+  "name": "YOFTAHE MILLION",
+  "photo": 1533
  },
  "course3_certificate_nigus_micheal1080.pdf": {
   "at": 1797325842,

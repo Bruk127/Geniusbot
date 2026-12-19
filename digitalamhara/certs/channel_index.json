@@ -1,7 +1,7 @@
 {
- "count": 691,
- "last_id": 1518,
- "built_at": "2026-12-19T04:55:22",
+ "count": 699,
+ "last_id": 1534,
+ "built_at": "2026-12-19T08:36:08",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -1917,6 +1917,17 @@
    "code": "kXfvgREOkp",
    "photo": 1387,
    "document": 1388
+  },
+  {
+   "number": "632",
+   "label": "Makalwold",
+   "name": "YORDANOS MESFIN",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "November 24, 2026",
+   "code": "n1g9zFGHj5",
+   "photo": 1521,
+   "document": 1522
   },
   {
    "number": "632",
@@ -3985,6 +3996,17 @@
    "code": "W0wIR5mgRC",
    "photo": 911,
    "document": 912
+  },
+  {
+   "number": "1247",
+   "label": "Makalwold",
+   "name": "NIGIST GEDAMU",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 18, 2026",
+   "code": "moC5kB0RFr",
+   "photo": 1519,
+   "document": 1520
   },
   {
    "number": "1247",
@@ -6078,6 +6100,17 @@
   },
   {
    "number": "896",
+   "label": "Makalwold",
+   "name": "YOFTAHE MILLION",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "xf4MdyLK9n",
+   "photo": 1527,
+   "document": 1528
+  },
+  {
+   "number": "896",
    "label": "Nigus",
    "name": "Nahom Tesfaye wedu",
    "course": 2,
@@ -6353,6 +6386,17 @@
   },
   {
    "number": "1247",
+   "label": "Makalwold",
+   "name": "NIGIST GEDAMU",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "8ozzGMA7mf",
+   "photo": 1523,
+   "document": 1524
+  },
+  {
+   "number": "1247",
    "label": "Nigus",
    "name": "Fuad Endris mohammed",
    "course": 2,
@@ -6405,6 +6449,17 @@
    "code": "CCsYRgKQDh",
    "photo": 292,
    "document": 293
+  },
+  {
+   "number": "1293",
+   "label": "Makalwold",
+   "name": "SELOME SHIMELS",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "VGby3pi8sT",
+   "photo": 1525,
+   "document": 1526
   },
   {
    "number": "1293",
@@ -7101,6 +7156,17 @@
   },
   {
    "number": "896",
+   "label": "Makalwold",
+   "name": "YOFTAHE MILLION",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "ngFrZIjbAV",
+   "photo": 1533,
+   "document": 1534
+  },
+  {
+   "number": "896",
    "label": "Nigus",
    "name": "Nahom Tesfaye wedu",
    "course": 3,
@@ -7376,6 +7442,17 @@
   },
   {
    "number": "1247",
+   "label": "Makalwold",
+   "name": "NIGIST GEDAMU",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "kwYHq7h6vX",
+   "photo": 1529,
+   "document": 1530
+  },
+  {
+   "number": "1247",
    "label": "Nigus",
    "name": "Fuad Endris mohammed",
    "course": 3,
@@ -7428,6 +7505,17 @@
    "code": "3EeH8e0Cyw",
    "photo": 294,
    "document": 295
+  },
+  {
+   "number": "1293",
+   "label": "Makalwold",
+   "name": "SELOME SHIMELS",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 19, 2026",
+   "code": "DjgoXcnY7u",
+   "photo": 1531,
+   "document": 1532
   },
   {
    "number": "1293",
