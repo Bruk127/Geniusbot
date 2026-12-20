@@ -75,6 +75,7 @@ jobs:
         run: bash vault_unlock.sh
 
       - name: Run batch
+        id: batch
         env:
           ACCOUNTS: ${{ inputs.accounts }}
           COURSES: ${{ inputs.courses }}
@@ -82,6 +83,7 @@ jobs:
           POOL_NAME: ${{ inputs.pool_name }}
           POOL_TEMPLATE: ${{ inputs.pool_template }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TOKENROUTER_API_KEY: ${{ secrets.TOKENROUTER_API_KEY }}
         working-directory: digitalamhara
         run: |
           python3 -u run_batch.py \
@@ -92,6 +94,7 @@ jobs:
             --pool-template "$POOL_TEMPLATE" | tee ../walk.log
 
       - name: Commit ledger, index and pool config
+        if: steps.batch.outcome == 'success' || steps.batch.outcome == 'failure'
         env:
           RUN_ACCOUNTS: ${{ inputs.accounts }}
           RUN_COURSES: ${{ inputs.courses }}
