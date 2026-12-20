@@ -1,7 +1,7 @@
 {
- "count": 721,
- "last_id": 1582,
- "built_at": "2026-12-20T15:10:15",
+ "count": 733,
+ "last_id": 1608,
+ "built_at": "2026-12-20T15:18:50",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -60,6 +60,17 @@
    "document": 1094
   },
   {
+   "number": "21",
+   "label": "Nigus",
+   "name": "ALI KEBEDE ALI",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "iS1DMY1krX",
+   "photo": 1589,
+   "document": 1590
+  },
+  {
    "number": "24",
    "label": "Merkez",
    "name": "Hanan Mohammed",
@@ -102,6 +113,17 @@
    "code": "TYG9Kb3CTw",
    "photo": 1153,
    "document": 1154
+  },
+  {
+   "number": "39",
+   "label": "Merkez",
+   "name": "Nebat Dawud",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "8NKeOglYxZ",
+   "photo": 1599,
+   "document": 1600
   },
   {
    "number": "45",
@@ -3052,6 +3074,17 @@
    "document": 848
   },
   {
+   "number": "811",
+   "label": "Nigus",
+   "name": "Aiesha Jemal sultan",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "745c0CED6o",
+   "photo": 1591,
+   "document": 1592
+  },
+  {
    "number": "812",
    "label": "Nigus",
    "name": "Alifiya Ayalew kebede",
@@ -5406,6 +5439,17 @@
    "document": 1246
   },
   {
+   "number": "1621",
+   "label": "Nigus",
+   "name": "Amar Adem yimam",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "VWWcLYOCgw",
+   "photo": 1593,
+   "document": 1594
+  },
+  {
    "number": "1625",
    "label": "Nigus",
    "name": "Ayelech Workneh Assefa",
@@ -5470,6 +5514,17 @@
    "code": "IlelQwWjX5",
    "photo": 1269,
    "document": 1270
+  },
+  {
+   "number": "1649",
+   "label": "Nigus",
+   "name": "Mahlet Alebachew zewdu",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "qWP1wGgDhr",
+   "photo": 1607,
+   "document": 1608
   },
   {
    "number": "1656",
@@ -5626,6 +5681,17 @@
    "document": 938
   },
   {
+   "number": "1714",
+   "label": "Nigus",
+   "name": "Mayckel Denekew nega",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "jtbDk1YZ8Q",
+   "photo": 1595,
+   "document": 1596
+  },
+  {
    "number": "1721",
    "label": "Nigus",
    "name": "SELAM MANASEBOT BERIHE",
@@ -5635,6 +5701,28 @@
    "code": "HszglzBkPb",
    "photo": 1411,
    "document": 1412
+  },
+  {
+   "number": "1730",
+   "label": "Nigus",
+   "name": "Rehima Juhar yesuf",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "G0NoNrD7Q0",
+   "photo": 1597,
+   "document": 1598
+  },
+  {
+   "number": "1733",
+   "label": "Nigus",
+   "name": "Seada Mekonnen yimer",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "InHEPhUpyh",
+   "photo": 1583,
+   "document": 1584
   },
   {
    "number": "1738",
@@ -5767,6 +5855,17 @@
    "code": "4l0uIxwADg",
    "photo": 552,
    "document": 553
+  },
+  {
+   "number": "21",
+   "label": "Nigus",
+   "name": "ALI KEBEDE ALI",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "AKltsVVCc8",
+   "photo": 1585,
+   "document": 1586
   },
   {
    "number": "40",
@@ -6229,6 +6328,17 @@
    "code": "9HPredXD2f",
    "photo": 576,
    "document": 577
+  },
+  {
+   "number": "811",
+   "label": "Nigus",
+   "name": "Aiesha Jemal sultan",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "LfSWVPxgiS",
+   "photo": 1587,
+   "document": 1588
   },
   {
    "number": "827",
@@ -6847,6 +6957,17 @@
    "document": 615
   },
   {
+   "number": "21",
+   "label": "Nigus",
+   "name": "ALI KEBEDE ALI",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "MEJF7VQh6M",
+   "photo": 1603,
+   "document": 1604
+  },
+  {
    "number": "40",
    "label": "Nigus",
    "name": "MESERET MENGISTA NIGATU",
@@ -7329,6 +7450,17 @@
    "code": "YDBfxTlTYV",
    "photo": 640,
    "document": 641
+  },
+  {
+   "number": "811",
+   "label": "Nigus",
+   "name": "Aiesha Jemal sultan",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "IQj5hYNp39",
+   "photo": 1601,
+   "document": 1602
   },
   {
    "number": "827",
