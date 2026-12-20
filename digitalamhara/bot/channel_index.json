@@ -1,7 +1,7 @@
 {
- "count": 733,
- "last_id": 1608,
- "built_at": "2026-12-20T15:18:50",
+ "count": 734,
+ "last_id": 1610,
+ "built_at": "2026-12-20T15:38:29",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -1972,6 +1972,17 @@
    "code": "kXfvgREOkp",
    "photo": 1387,
    "document": 1388
+  },
+  {
+   "number": "632",
+   "label": "Catholik",
+   "name": "Kalkidan Baye Tadesse",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "QZOc179Ukm",
+   "photo": 1609,
+   "document": 1610
   },
   {
    "number": "632",
