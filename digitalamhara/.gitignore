@@ -5,6 +5,7 @@ cert_try.bin
 bg.png
 .tg_token
 .vault_key
+.tr_key
 certs/*.pdf
 run-*.log
 bot/manifest.json

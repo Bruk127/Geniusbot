@@ -10,6 +10,7 @@ export VAULT_KEY
 FILES=(
   accounts.py
   autocert.py
+  .tr_key
   bank.json
   bank_course3.json
   bank_course4.json
