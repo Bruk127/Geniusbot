@@ -1,7 +1,7 @@
 {
- "count": 734,
- "last_id": 1610,
- "built_at": "2026-12-20T15:38:29",
+ "count": 739,
+ "last_id": 1620,
+ "built_at": "2026-12-20T22:52:15",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -1072,6 +1072,17 @@
    "document": 433
   },
   {
+   "number": "264",
+   "label": "Nigus",
+   "name": "Beza Ahenafi Adal",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "6rKgvmW44E",
+   "photo": 1611,
+   "document": 1612
+  },
+  {
    "number": "267",
    "label": "Nigus",
    "name": "Hanan HUSSEN ABATE",
@@ -1675,6 +1686,17 @@
    "code": "vykXVFcJX9",
    "photo": 1045,
    "document": 1046
+  },
+  {
+   "number": "583",
+   "label": "Catholik",
+   "name": "Natnael Getachew Kebede",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "eEQGvJgdgA",
+   "photo": 1617,
+   "document": 1618
   },
   {
    "number": "584",
@@ -3380,6 +3402,17 @@
    "code": "R0ANnC6ymK",
    "photo": 1322,
    "document": 1323
+  },
+  {
+   "number": "890",
+   "label": "Nigus",
+   "name": "Misikir Tesfamaraim sete",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "G7uqUFKv6A",
+   "photo": 1615,
+   "document": 1616
   },
   {
    "number": "896",
@@ -6935,6 +6968,17 @@
    "document": 217
   },
   {
+   "number": "1649",
+   "label": "Nigus",
+   "name": "Mahlet Alebachew zewdu",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "ccYMdpa191",
+   "photo": 1613,
+   "document": 1614
+  },
+  {
    "number": "1665",
    "label": "Nigus",
    "name": "Neima Ebrahim Ali",
@@ -8055,6 +8099,17 @@
    "code": "JfdlLKhj0l",
    "photo": 218,
    "document": 219
+  },
+  {
+   "number": "1649",
+   "label": "Nigus",
+   "name": "Mahlet Alebachew zewdu",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 20, 2026",
+   "code": "vqkpoznQRe",
+   "photo": 1619,
+   "document": 1620
   },
   {
    "number": "1665",
