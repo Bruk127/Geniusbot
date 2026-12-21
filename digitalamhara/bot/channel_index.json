@@ -1,7 +1,7 @@
 {
- "count": 763,
- "last_id": 1674,
- "built_at": "2026-12-21T17:31:39",
+ "count": 767,
+ "last_id": 1682,
+ "built_at": "2026-12-21T17:43:53",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -1532,6 +1532,17 @@
    "code": "Ax8kHloHRw",
    "photo": 21,
    "document": 22
+  },
+  {
+   "number": "460",
+   "label": "Nigus",
+   "name": "Neima Hussein Ali",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "zU5EhwOuU2",
+   "photo": 1675,
+   "document": 1676
   },
   {
    "number": "482",
@@ -4130,6 +4141,17 @@
    "document": 1418
   },
   {
+   "number": "1182",
+   "label": "Nigus",
+   "name": "Ermias Abera Asfaw",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "ufUlq0oICi",
+   "photo": 1677,
+   "document": 1678
+  },
+  {
    "number": "1183",
    "label": "Nigus",
    "name": "Eyonael Ali endris",
@@ -4392,6 +4414,17 @@
    "code": "lTIX0dqtkL",
    "photo": 204,
    "document": 205
+  },
+  {
+   "number": "1253",
+   "label": "Nigus",
+   "name": "Hayat Mohammed seid",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "PPHvtoIp6a",
+   "photo": 1679,
+   "document": 1680
   },
   {
    "number": "1257",
@@ -6592,6 +6625,17 @@
    "code": "OwU9Ji6AwB",
    "photo": 572,
    "document": 573
+  },
+  {
+   "number": "738",
+   "label": "Nigus",
+   "name": "Siham Mohammed Seid",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "FoREDAwHaf",
+   "photo": 1681,
+   "document": 1682
   },
   {
    "number": "771",
