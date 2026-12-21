@@ -1,7 +1,7 @@
 {
- "count": 771,
- "last_id": 1690,
- "built_at": "2026-12-21T18:03:23",
+ "count": 775,
+ "last_id": 1698,
+ "built_at": "2026-12-21T18:07:29",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -6660,6 +6660,17 @@
    "document": 221
   },
   {
+   "number": "726",
+   "label": "Nigus",
+   "name": "Mekdes Yirga Mihretu",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "7VYBCRI0xw",
+   "photo": 1693,
+   "document": 1694
+  },
+  {
    "number": "730",
    "label": "Nigus",
    "name": "Mohammed Abdu Adem",
@@ -7010,6 +7021,17 @@
    "code": "Atz8YmwFtr",
    "photo": 1567,
    "document": 1568
+  },
+  {
+   "number": "1182",
+   "label": "Nigus",
+   "name": "Ermias Abera Asfaw",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "G23oMsldvF",
+   "photo": 1697,
+   "document": 1698
   },
   {
    "number": "1221",
@@ -7637,6 +7659,28 @@
    "code": "w5EYK0S2rG",
    "photo": 632,
    "document": 633
+  },
+  {
+   "number": "435",
+   "label": "Nigus",
+   "name": "Eman Seid yimer",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "x05DrzR8Bw",
+   "photo": 1691,
+   "document": 1692
+  },
+  {
+   "number": "460",
+   "label": "Nigus",
+   "name": "Neima Hussein Ali",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "0qHG9mGt9f",
+   "photo": 1695,
+   "document": 1696
   },
   {
    "number": "462",
