@@ -1,7 +1,7 @@
 {
- "count": 739,
- "last_id": 1620,
- "built_at": "2026-12-20T22:52:15",
+ "count": 741,
+ "last_id": 1624,
+ "built_at": "2026-12-21T04:48:46",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -6286,6 +6286,17 @@
    "document": 263
   },
   {
+   "number": "616",
+   "label": "Nigus",
+   "name": "Eyob Abebe wondyifraw",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 10, 2026",
+   "code": "BIkaM5ntug",
+   "photo": 1621,
+   "document": 1622
+  },
+  {
    "number": "634",
    "label": "Nigus",
    "name": "Mohammednur Endris Aragie",
@@ -7406,6 +7417,17 @@
    "code": "CkuVDCvv75",
    "photo": 264,
    "document": 265
+  },
+  {
+   "number": "616",
+   "label": "Nigus",
+   "name": "Eyob Abebe wondyifraw",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 10, 2026",
+   "code": "lCRGpPo5F1",
+   "photo": 1623,
+   "document": 1624
   },
   {
    "number": "634",
