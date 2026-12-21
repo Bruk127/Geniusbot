@@ -1,7 +1,7 @@
 {
- "count": 757,
- "last_id": 1661,
- "built_at": "2026-12-21T15:16:01",
+ "count": 758,
+ "last_id": 1664,
+ "built_at": "2026-12-21T15:16:40",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -4116,7 +4116,7 @@
    "date": "December 21, 2026",
    "code": "As2fQ48YNW",
    "photo": 1661,
-   "document": null
+   "document": 1662
   },
   {
    "number": "1200",
@@ -4260,6 +4260,17 @@
    "code": "W0wIR5mgRC",
    "photo": 911,
    "document": 912
+  },
+  {
+   "number": "1246",
+   "label": "Nigus",
+   "name": "Firdos Ahmed endris",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "x9C8Tulmcg",
+   "photo": 1663,
+   "document": 1664
   },
   {
    "number": "1247",
