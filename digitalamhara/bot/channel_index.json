@@ -1,7 +1,7 @@
 {
- "count": 775,
- "last_id": 1698,
- "built_at": "2026-12-21T18:07:29",
+ "count": 781,
+ "last_id": 1710,
+ "built_at": "2026-12-21T18:12:52",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -6451,6 +6451,17 @@
    "document": 563
   },
   {
+   "number": "287",
+   "label": "Nigus",
+   "name": "Nahom Tesfaye Assen",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "dbgOGfv1xi",
+   "photo": 1699,
+   "document": 1700
+  },
+  {
    "number": "294",
    "label": "Nigus",
    "name": "Salhadin Epherem Lulseged",
@@ -6504,6 +6515,17 @@
    "code": "TEfZ56e3XV",
    "photo": 1689,
    "document": 1690
+  },
+  {
+   "number": "460",
+   "label": "Nigus",
+   "name": "Neima Hussein Ali",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "WrCqEsWJkx",
+   "photo": 1707,
+   "document": 1708
   },
   {
    "number": "482",
@@ -7496,6 +7518,17 @@
    "document": 994
   },
   {
+   "number": "188",
+   "label": "Nigus",
+   "name": "Awol Endris yimam",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "CFCKYUphdY",
+   "photo": 1709,
+   "document": 1710
+  },
+  {
    "number": "191",
    "label": "Nigus",
    "name": "Ekram Mohammed yesuf",
@@ -7615,6 +7648,17 @@
    "code": "bCdEKQJ5I5",
    "photo": 624,
    "document": 625
+  },
+  {
+   "number": "287",
+   "label": "Nigus",
+   "name": "Nahom Tesfaye Assen",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "yaBSRGoyHi",
+   "photo": 1701,
+   "document": 1702
   },
   {
    "number": "294",
@@ -7859,6 +7903,17 @@
    "document": 223
   },
   {
+   "number": "726",
+   "label": "Nigus",
+   "name": "Mekdes Yirga Mihretu",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "CMBq51Jg5g",
+   "photo": 1703,
+   "document": 1704
+  },
+  {
    "number": "730",
    "label": "Nigus",
    "name": "Mohammed Abdu Adem",
@@ -7868,6 +7923,17 @@
    "code": "hw3hODx3fc",
    "photo": 636,
    "document": 637
+  },
+  {
+   "number": "738",
+   "label": "Nigus",
+   "name": "Siham Mohammed Seid",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "LuDuG0Z7tD",
+   "photo": 1705,
+   "document": 1706
   },
   {
    "number": "771",
