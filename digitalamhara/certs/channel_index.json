@@ -1,7 +1,7 @@
 {
- "count": 767,
- "last_id": 1682,
- "built_at": "2026-12-21T17:43:53",
+ "count": 771,
+ "last_id": 1690,
+ "built_at": "2026-12-21T18:03:23",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -245,6 +245,17 @@
    "code": "OmPSHUeeku",
    "photo": 1191,
    "document": 1192
+  },
+  {
+   "number": "84",
+   "label": "Merkez",
+   "name": "Ferhan Seid",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "kqPTHrv43D",
+   "photo": 1685,
+   "document": 1686
   },
   {
    "number": "89",
@@ -2170,6 +2181,17 @@
    "code": "ATdPYe1OED",
    "photo": 1171,
    "document": 1172
+  },
+  {
+   "number": "644",
+   "label": "Catholik",
+   "name": "Nolawi Belete Mulugeta",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "wOMc49k4Hz",
+   "photo": 1683,
+   "document": 1684
   },
   {
    "number": "645",
@@ -6297,6 +6319,17 @@
    "document": 1146
   },
   {
+   "number": "188",
+   "label": "Nigus",
+   "name": "Awol Endris yimam",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "JuYoVenUdZ",
+   "photo": 1687,
+   "document": 1688
+  },
+  {
    "number": "191",
    "label": "Nigus",
    "name": "Ekram Mohammed yesuf",
@@ -6460,6 +6493,17 @@
    "code": "KLlsw96o7D",
    "photo": 732,
    "document": 733
+  },
+  {
+   "number": "435",
+   "label": "Nigus",
+   "name": "Eman Seid yimer",
+   "course": 2,
+   "course_name": "Intermediate Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "TEfZ56e3XV",
+   "photo": 1689,
+   "document": 1690
   },
   {
    "number": "482",
