@@ -1,7 +1,7 @@
 {
- "count": 758,
- "last_id": 1664,
- "built_at": "2026-12-21T15:16:40",
+ "count": 763,
+ "last_id": 1674,
+ "built_at": "2026-12-21T17:31:39",
  "channel": "@digitalAmharacert",
  "entries": [
   {
@@ -333,6 +333,17 @@
    "code": "3G3WYPZYkd",
    "photo": 352,
    "document": 353
+  },
+  {
+   "number": "102",
+   "label": "Merkez",
+   "name": "Nadiya Mohammed",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "kcqcrIV6I8",
+   "photo": 1669,
+   "document": 1670
   },
   {
    "number": "102",
@@ -817,6 +828,17 @@
    "code": "ZxSDX8JzVi",
    "photo": 686,
    "document": 687
+  },
+  {
+   "number": "188",
+   "label": "Nigus",
+   "name": "Awol Endris yimam",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "November 21, 2026",
+   "code": "3zpFs40n06",
+   "photo": 1667,
+   "document": 1668
   },
   {
    "number": "189",
@@ -1455,6 +1477,17 @@
    "code": "ysDZcG8DrH",
    "photo": 1551,
    "document": 1552
+  },
+  {
+   "number": "435",
+   "label": "Nigus",
+   "name": "Eman Seid yimer",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 10, 2026",
+   "code": "bjCZ0NXt6E",
+   "photo": 1665,
+   "document": 1666
   },
   {
    "number": "446",
@@ -2247,6 +2280,17 @@
    "code": "lN9WM0PIqt",
    "photo": 1179,
    "document": 1180
+  },
+  {
+   "number": "664",
+   "label": "Catholik",
+   "name": "Zablon Tilahun Mesfin",
+   "course": 1,
+   "course_name": "Basic Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "La7lJRo6E3",
+   "photo": 1671,
+   "document": 1672
   },
   {
    "number": "666",
@@ -8022,6 +8066,17 @@
    "code": "mdLN2TkVu5",
    "photo": 1569,
    "document": 1570
+  },
+  {
+   "number": "1182",
+   "label": "Nigus",
+   "name": "Ermias Abera Asfaw",
+   "course": 3,
+   "course_name": "Advanced Digital Literacy",
+   "date": "December 21, 2026",
+   "code": "X9WnFy53gm",
+   "photo": 1673,
+   "document": 1674
   },
   {
    "number": "1221",
